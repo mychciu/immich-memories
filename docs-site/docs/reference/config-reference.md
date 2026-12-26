@@ -274,7 +274,7 @@ knows to step aside instead of just ducking under it. Without the ONNX runtime, 
 ```yaml
 defaults:
   scale_mode: "blur"             # blur | fit | crop | auto (see below); used when --scale-mode is not given
-  transition: "smart"            # smart | crossfade | cut | dip (used when --transition is left on smart)
+  transition: "smart"            # smart | crossfade | cut | dip; left out, a film with effects cuts straight
   transition_duration: 0.5       # 0-2 seconds: one fade; smart fades twice this across days
   sharing: "family"              # just-us | family | shareable; used when --sharing is not given
   add_date: true                 # caption each clip with its date; --no-add-date turns it off for one film

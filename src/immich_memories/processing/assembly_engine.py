@@ -35,6 +35,7 @@ from immich_memories.processing.join_policy import (
     fit_joins,
     smart_join,
 )
+from immich_memories.processing.join_spares import with_spare_pictures
 from immich_memories.processing.probe_cache import ProbeCache
 from immich_memories.processing.streaming_assembler import streaming_assemble_full
 from immich_memories.processing.streaming_frame_decoder import ClipGaveNoFrames
@@ -350,6 +351,13 @@ class AssemblyEngine:
 
         ctx = create_assembly_context(self.settings, self.prober, clips, target_w, target_h)
         fade_duration = self.settings.effective_transition_duration
+        clips = with_spare_pictures(
+            clips,
+            transitions,
+            ctx.target_fps,
+            int(fade_duration * ctx.target_fps),
+            self.settings.still_lengths,
+        )
         from immich_memories.audio.mixer import music_mute_windows
 
         # The engine is the only place the FINAL sequence (titles included)

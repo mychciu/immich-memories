@@ -66,9 +66,11 @@ def _library(every=1):
     return pictures
 
 
-def _made(directory, every=1, product="monthly_highlights"):
+def _made(directory, every=1, product="monthly_highlights", transition=None):
     """A no-model film of the library: its attempt folder."""
-    timing = build_editorial_timing_policy(config=Config(), target_seconds=60, memory_type=product)
+    timing = build_editorial_timing_policy(
+        config=Config(), target_seconds=60, memory_type=product, transition=transition
+    )
     _film(
         directory,
         _library(every),
@@ -90,12 +92,12 @@ def _cut_of(attempt):
 
 @pytest.fixture(scope="module")
 def today(tmp_path_factory):
-    """The film with effects off: today's."""
+    """The film with effects off, on straight cuts as one with effects is."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv(OFF, "false")
         # WHY: `_film` points the process at its own store; the module fixture puts it back.
         patch.setenv("IMMICH_MEMORIES_DATABASE_URL", "")
-        attempt = _made(tmp_path_factory.mktemp("today"))
+        attempt = _made(tmp_path_factory.mktemp("today"), transition="cut")
     assert not (attempt / DYNAMIC_PLAN_FILE).exists()
     return _cut_of(attempt)
 
@@ -108,13 +110,15 @@ def test_the_film_these_tests_make_is_full(today):
     assert sum(seconds for _, seconds, _ in shots) > 0.9 * budget
 
 
-def test_effects_on_make_the_same_film_and_an_empty_plan(tmp_path, today):
+def test_effects_on_choose_the_same_shots_at_the_same_lengths(tmp_path, today):
     attempt = _made(tmp_path)
 
     assert _cut_of(attempt) == today
     assert today[0]["format"] == "editorial-render-inputs-v1"
     plan = read_dynamic_plan(attempt)
-    assert (plan.units, plan.lengths) == ((), {})
+    # What the step makes of its own: joins between two shots, which take no time.
+    assert {unit.kind for unit in plan.units} <= {"join"}
+    assert plan.lengths == {}
 
 
 class Middle(Maker):
@@ -531,7 +535,7 @@ def test_a_group_can_take_a_whole_pair(cut, drawer):
     assert [len(clip.cells) for clip in made if clip.cells] == [3]
 
 
-def test_a_join_is_played_by_the_assembler_from_the_clip_before_it(cut, drawer, monkeypatch):
+def test_a_join_is_drawn_by_the_assembler_from_the_clip_before_it(cut, drawer, monkeypatch):
     params, _ = cut
     monkeypatch.setattr(generate_dynamic, "_JOINS", frozenset({"swipe"}))
     _planned(
@@ -540,8 +544,10 @@ def test_a_join_is_played_by_the_assembler_from_the_clip_before_it(cut, drawer, 
 
     _, made, _ = _shown(params)
 
-    joined = {clip.asset_id for clip in made if clip.outgoing_transition == "swipe"}
-    assert joined == {"chosen-6", "chosen-10"}
+    joined = {clip.asset_id: clip.drawn_join.into for clip in made if clip.drawn_join is not None}
+    assert joined == {"chosen-6": "chosen-8", "chosen-10": "chosen-11"}
+    # How long the two overlap stays the join policy's to say.
+    assert {clip.outgoing_transition for clip in made} == {None}
 
 
 def test_a_group_s_pictures_come_in_at_their_planned_moments(cut, drawer):

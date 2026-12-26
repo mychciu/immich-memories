@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class EffectsConfig(BaseModel):
     """The switches of the step that runs after a film's shots are chosen.
 
-    Not offered yet (`config.unsupported.UPCOMING`): the step draws nothing so far.
+    Not offered yet (`config.unsupported.UPCOMING`).
     """
 
     enabled: bool = Field(

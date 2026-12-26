@@ -313,7 +313,7 @@ def _extracted_segment(extraction: _Extraction, clip, video_path: Path, progress
             video_path,
             start_time=start_time,
             # A little footage past the window, for a join to grow into onto a beat (#2473).
-            end_time=end_time + _footage_past(clip, end_time),
+            end_time=end_time + _footage_past(params, clip, end_time),
             config=params.config,
             scratch_dir=extraction.scratch,
         )
@@ -340,13 +340,18 @@ def _extracted_segment(extraction: _Extraction, clip, video_path: Path, progress
     return _segment_clip(extraction, clip, segment_path, duration)
 
 
-def _footage_past(clip, end_time: float) -> float:
-    """Seconds of source after a window that a segment can hold, up to a beat cut's reach."""
+def _footage_past(params: GenerationParams, clip, end_time: float) -> float:
+    """Seconds of source after a window that a segment can hold: up to a beat cut's reach, and
+    with effects on, up to what a drawn join shows of a shot after its cut."""
     from immich_memories.processing.beat_cuts import VIDEO_REACH_SECONDS
+    from immich_memories.processing.join_spares import LONGEST_TAIL_SECONDS
 
+    reach = VIDEO_REACH_SECONDS
+    if params.config.effects.enabled:
+        reach += LONGEST_TAIL_SECONDS
     if not clip.duration_seconds:
-        return VIDEO_REACH_SECONDS
-    return min(VIDEO_REACH_SECONDS, max(0.0, clip.duration_seconds - end_time))
+        return reach
+    return min(reach, max(0.0, clip.duration_seconds - end_time))
 
 
 def _tail_reach(extraction: _Extraction, clip, segment_path: Path, duration: float) -> float:
@@ -356,7 +361,7 @@ def _tail_reach(extraction: _Extraction, clip, segment_path: Path, duration: flo
     actual = probe_file_duration(segment_path, probe_cache=extraction.probe_cache)
     # The source past the window is what the cut asked for; frames a copy carries
     # beyond its request, to finish its last packets, are not footage to reach into.
-    past = _footage_past(clip, segment_window(extraction.params, clip)[1])
+    past = _footage_past(extraction.params, clip, segment_window(extraction.params, clip)[1])
     return min(past, max(0.0, (actual or duration) - duration))
 
 

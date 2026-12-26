@@ -34,6 +34,22 @@ in `config.yaml`). That checks at most once a day, shows a banner you can dismis
 line to the run log. It is off by default because it is a call to GitHub; the
 [request](../reference/privacy-egress.md#update-check) carries nothing about your install.
 
+## To 1.4.0
+
+### Shots cut straight, and a few joins are drawn
+
+With effects on, which is the default, a film whose transition nobody chose now cuts straight from
+shot to shot instead of fading between moments and days. About every 18 seconds a join is drawn from the
+two pictures ([Joins made of the two pictures](../../make/titles-maps-music.md#joins-made-of-the-two-pictures)).
+To get the fades back, set `defaults.transition: smart`, or `effects.enabled: false` to turn every
+effect off. A cut made before the upgrade renders as it did.
+
+A transition you wrote yourself keeps its meaning, in the config file, the environment, the saved
+settings or as `--transition`. That goes for `smart` too: if your config file says
+`transition: smart`, your films keep their fades and get no drawn joins, and the log says so.
+Versions before 1.0 wrote every default into `config.yaml`, so that line may be there without you
+having typed it. Delete it to get the straight cuts and the new joins.
+
 ## From 1.1 to 1.2.0
 
 ### Back up the store first: 1.1 can't open it afterwards
