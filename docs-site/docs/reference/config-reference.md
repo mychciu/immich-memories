@@ -389,6 +389,16 @@ photo keeps the blur. At 4K that is most phone portraits: a 3024-pixel-wide pict
 Burst de-duplication keeps only the best-scored frame of a run of near-identical photos (five
 minutes apart at most), so fifteen shots of the same jump do not become fifteen clips.
 
+## Effects
+
+```yaml
+effects:
+  enabled: true                  # Show walls and mosaics of pictures in a film
+```
+
+With `enabled: false` every shot plays on its own. See
+[Walls and mosaics](../make/photos-and-live-photos.md#walls-and-mosaics).
+
 ## Hardware acceleration
 
 ```yaml

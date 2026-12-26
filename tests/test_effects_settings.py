@@ -1,4 +1,4 @@
-"""The effect switches: read from every source, and not offered while they change nothing."""
+"""The effect switches: read from every source, and offered once they change something."""
 
 from __future__ import annotations
 
@@ -48,12 +48,12 @@ def test_the_switches_read_the_environment_the_file_and_the_database(tmp_path, m
     }
 
 
-def test_a_switch_that_does_nothing_yet_is_offered_nowhere(tmp_path):
-    assert _shown(Config(), tmp_path / "config.yaml") == {}
+def test_only_the_switch_that_does_something_is_offered(tmp_path):
+    assert set(_shown(Config(), tmp_path / "config.yaml")) == {"effects.enabled"}
     section = schema_sections()["effects"]
     assert (section.fields, section.hidden) == (
-        frozenset(),
-        frozenset({"enabled", "combinations", "heavy"}),
+        frozenset({"enabled"}),
+        frozenset({"combinations", "heavy"}),
     )
 
 

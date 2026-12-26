@@ -49,8 +49,88 @@ class Bench:
     folder: Path
 
 
+def _group(kind: str) -> Callable[[Bench], Path]:
+    """A wall or a mosaic as the planner times one: it opens and ends on a photo of the film,
+    and all the other pictures are extra ones."""
+
+    def draw(bench: Bench) -> Path:
+        from dataclasses import replace
+        from datetime import UTC, datetime, timedelta
+
+        from immich_memories.analysis.dynamic import many_pictures as planned
+        from immich_memories.analysis.dynamic.timing import PLANNED_BEAT_SECONDS as BEAT
+        from immich_memories.analysis.dynamic.units import Picture
+        from immich_memories.analysis.structure.group_material import ExtraPicture
+        from immich_memories.api.models import Asset, AssetType, VideoClipInfo
+        from immich_memories.config.loader import Config
+        from immich_memories.generate import GenerationParams
+        from immich_memories.generate_dynamic import Studio, UnitToDraw
+        from immich_memories.generate_extra_pictures import PictureFile
+        from immich_memories.generate_groups import draw_group
+        from immich_memories.processing.assembly_config import (
+            AssemblyClip,
+            AssemblySettings,
+            standalone_assembly_encoding_plan,
+        )
+        from immich_memories.processing.encoding_plan import HdrTransfer
+
+        day = datetime(2030, 7, 1, 12, tzinfo=UTC)
+        assets = {
+            name: Asset(
+                id=name, type=AssetType.IMAGE, fileCreatedAt=day, fileModifiedAt=day,
+                updatedAt=day, originalFileName=path.name,
+            )
+            for name, path in bench.pictures.items()
+        }  # fmt: skip
+        # Where the run keeps its photos: under the picture's id, beside the drawings.
+        photos, drawings = bench.folder / "photos", bench.folder / "drawings"
+        photos.mkdir()
+        drawings.mkdir()
+        for name, path in bench.pictures.items():
+            (photos / f"{name}{path.suffix}").symlink_to(path)
+        first, *between, last = bench.pictures
+        extras = [
+            ExtraPicture(name, day + timedelta(minutes=n), "", 1, first, "period", "", False, 1.0, "unknown")
+            for n, name in enumerate(between)
+        ]  # fmt: skip
+        chosen = [
+            Picture(first, options={planned.SHOWN: planned.OPENS}),
+            Picture(last, options={planned.SHOWN: planned.CLOSES}),
+        ]
+        lean = {"lean": 5.0} if kind == planned.MOSAIC else {}
+        unit = planned.group_unit(kind, chosen, extras, {"seed": 7, **lean})
+        beats = unit.needs[0].comfortable
+        transfer = HdrTransfer.HLG if bench.hdr else HdrTransfer.NONE
+        params = GenerationParams(
+            clips=[VideoClipInfo(asset=assets[name]) for name in (first, last)],
+            output_path=bench.folder / "film.mp4",
+            config=Config(hardware={"enabled": bench.hardware}, output={"codec": "h265"}),
+            photo_fps=30,
+            photo_transfer=transfer,
+        )
+        plan = replace(standalone_assembly_encoding_plan(), target_transfer=transfer)
+        studio = Studio(
+            params,
+            AssemblySettings(encoding_plan=plan, target_resolution=bench.canvas),
+            drawings,
+            {name: PictureFile(assets[name], bench.pictures[name]) for name in between},
+        )
+        asked = UnitToDraw(
+            replace(unit, beats=beats),
+            beats * BEAT,
+            tuple(None if row.enters is None else row.enters * BEAT for row in unit.pictures),
+            None if unit.leaves is None else unit.leaves * BEAT,
+        )
+        clips = [
+            AssemblyClip(photos / name, 4.0, asset_id=name, is_photo=True) for name in (first, last)
+        ]
+        return draw_group(asked, clips, studio).path
+
+    return draw
+
+
 # By effect name: draws one unit with every picture of the bench, and returns the clip it made.
-SAMPLES: dict[str, Callable[[Bench], Path]] = {}
+SAMPLES: dict[str, Callable[[Bench], Path]] = {"wall": _group("wall"), "mosaic": _group("mosaic")}
 
 
 def _photo(bench: Bench) -> Path:

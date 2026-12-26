@@ -357,7 +357,8 @@ def test_on_this_day_one_year_back_renders_the_cut_the_editor_made(home):
     ]
     assert "Nothing worth a film" not in day.output
     assert_capture_order(day)
-    # The dynamic plan lies over the cut and changes nothing in it: no effect exists yet.
+    # The dynamic plan lies over the cut and changes nothing in it. A run without the detectors
+    # knows of no picture that may be shown beside the cut's, so it plans no group.
     kept_plan = Path(day.plan["__attempt_dir__"]) / "dynamic-plan.private.json"
     plan = json.loads(kept_plan.read_text())
     assert (plan["format"], plan["units"], plan["lengths"]) == ("dynamic-plan-v1", [], {})

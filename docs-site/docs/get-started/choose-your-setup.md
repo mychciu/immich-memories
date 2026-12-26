@@ -54,12 +54,48 @@ the selection checks. If refinement fails, the app keeps the rules draft and rep
 | Text-reader refinement | No | No | Yes |
 | Maximum resolution | 1080p | 4K when the renderer supports it | 4K when the renderer supports it |
 | Generated music | Optional | Optional | Optional |
+| Walls and mosaics of pictures | Yes | Yes | Yes |
 
 Hardware video encoding speeds up rendering and does not select the GPU tier.
 [Encoding](../run/hardware.md), [remote rendering](../better/gpu-render.md) and
 [generated music](../better/music.md) can be configured separately.
 A reader on Basic picks the music mood (and names special days when model titles are on); it
 does not turn on Full selection by itself.
+
+## What each effect needs {#effects-by-machine}
+
+Effects are the drawn parts of a film: today, [walls and mosaics](../make/photos-and-live-photos.md#walls-and-mosaics).
+Some cost no more than the photos around them, others would need a graphics chip. The tier decides
+which ones a film may use:
+
+- **Basic** uses the ones a processor can draw.
+- **GPU** and **Full** may use all of them.
+- **Auto** goes by the machine that renders the film.
+- A [render worker](../better/gpu-render.md) draws none yet, whatever the tier.
+
+| Effect | Small NAS, processor only | Mac or PC with a graphics chip | Render worker |
+|---|---|---|---|
+| Walls and mosaics | Yes | Yes | Not yet |
+
+This is the processor time for one second of film, in seconds, with 6, 10 and 15 pictures. The film
+usually draws a group twice: once to know its length, once on the beat of the song.
+
+| | 1080p | 1080p HDR | 4K | 4K HDR |
+|---|---|---|---|---|
+| A photo | 4.6 to 4.7 | 6.1 to 7.0 | 8.3 | 12.2 |
+| A group, drawn once | 1.4 to 2.3 | 3.1 to 4.9 | 5.3 to 7.2 | 11.3 to 13.9 |
+| A group in a film, drawn twice | 2.8 to 4.6 | 6.1 to 9.8 | 10.7 to 14.4 | 22.6 to 27.8 |
+| Memory for a photo | 500 MB | 530 MB | 600 MB | 880 MB |
+| Memory for a group | up to 500 MB | up to 640 MB | up to 1.2 GB | up to 1.6 GB |
+
+At 1080p, a group in a film takes no more than photos shown for the same time; in HDR up to 1.6 times
+as much. At 4K it takes 1.3 to 2.3 times as much. The number of pictures hardly matters. Basic makes films up to
+1080p, so a plain NAS never draws one at 4K.
+
+These numbers come from a container with 4 processors and 4 GB on a fast, busy Mac. **It is a
+stand-in for a small NAS, not one:** a real NAS processor can be several times slower, for the
+photos as well as for the groups. Run `make effects-bench` in a clone of the repository to measure
+your own machine.
 
 ## Change services later
 

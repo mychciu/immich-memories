@@ -8,12 +8,13 @@ from pydantic import BaseModel, Field
 class EffectsConfig(BaseModel):
     """The switches of the step that runs after a film's shots are chosen.
 
-    Not offered yet (`config.unsupported.UPCOMING`): the step draws nothing so far.
+    `combinations` and `heavy` are not offered yet (`config.unsupported.UPCOMING`): no effect
+    follows them so far.
     """
 
     enabled: bool = Field(
         default=True,
-        description="Let the app add effects to a film. Off renders every shot plainly",
+        description="Show walls and mosaics of pictures in a film. Off plays every shot on its own",
     )
     combinations: bool = Field(
         default=True,

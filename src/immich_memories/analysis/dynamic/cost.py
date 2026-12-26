@@ -60,7 +60,7 @@ class Machine(StrEnum):
 
 
 # Every effect this version can draw or play, by name.
-COSTS: Mapping[str, Cost] = {}
+COSTS: Mapping[str, Cost] = {"wall": Cost.CHEAP, "mosaic": Cost.CHEAP}
 
 
 def is_heavy(effect: str | None) -> bool:

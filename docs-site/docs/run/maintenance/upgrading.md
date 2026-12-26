@@ -34,6 +34,15 @@ in `config.yaml`). That checks at most once a day, shows a banner you can dismis
 line to the run log. It is off by default because it is a call to GitHub; the
 [request](../reference/privacy-egress.md#update-check) carries nothing about your install.
 
+## To 1.4.0
+
+### Films show groups of pictures
+
+New films can have walls and mosaics: many pictures on one screen, around photos of the cut
+([Walls and mosaics](../../make/photos-and-live-photos.md#walls-and-mosaics)). They are on by default,
+and a film can run up to 8 % longer with them. `effects.enabled: false` gives you the films you had. A
+cut made before the upgrade renders as it did.
+
 ## From 1.1 to 1.2.0
 
 ### Back up the store first: 1.1 can't open it afterwards

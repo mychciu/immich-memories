@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Immich Memories UI VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 09:33+0100\n"
+"POT-Creation-Date: 2026-12-26 12:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -237,7 +237,7 @@ msgstr "Tillåtna värdar"
 msgid "Also show the {count} pictures outside this memory"
 msgstr "Visa även de {count} bilderna utanför det här minnet"
 
-#: web/lib/ShotInspector.svelte:184
+#: web/lib/ShotInspector.svelte:185
 msgid "Alternatives considered"
 msgstr "Övervägda alternativ"
 
@@ -402,7 +402,7 @@ msgstr "Svart"
 msgid "Blurred background"
 msgstr "Suddig bakgrund"
 
-#: web/lib/ShotInspector.svelte:156
+#: web/lib/ShotInspector.svelte:157
 msgid "Browse the whole pool"
 msgstr "Bläddra bland alla tillgängliga medier"
 
@@ -462,7 +462,7 @@ msgstr "Bildtextleverantör"
 msgid "Caption timeout (seconds)"
 msgstr "Tidsgräns för bildtexter (sekunder)"
 
-#: web/lib/ShotInspector.svelte:163
+#: web/lib/ShotInspector.svelte:164
 msgid "Captions were read; the rules chose this cut."
 msgstr "Beskrivningarna lästes; reglerna valde den här klippningen."
 
@@ -657,7 +657,7 @@ msgstr "Anslut din Immich-server i Inställningar"
 msgid "Connected as: {name}"
 msgstr "Ansluten som: {name}"
 
-#: web/lib/ShotInspector.svelte:179
+#: web/lib/ShotInspector.svelte:180
 msgid "Considered by the model"
 msgstr "Övervägd av modellen"
 
@@ -1019,7 +1019,7 @@ msgstr "Effekter"
 msgid "Elegant minimal"
 msgstr "Elegant och avskalat"
 
-#: web/lib/ShotInspector.svelte:129
+#: web/lib/ShotInspector.svelte:130
 msgid "Eligible when this shot was chosen. Open one to compare."
 msgstr "Möjliga när den här bilden valdes. Öppna en för att jämföra."
 
@@ -1368,7 +1368,7 @@ msgstr "Värd"
 msgid "How it read your words"
 msgstr "Hur din beskrivning tolkades"
 
-#: web/lib/ShotInspector.svelte:117
+#: web/lib/ShotInspector.svelte:118
 msgid "How the rules got here"
 msgstr "Hur reglerna ledde till det här urvalet"
 
@@ -1447,7 +1447,7 @@ msgstr "Importera från"
 msgid "Important"
 msgstr "Viktig"
 
-#: web/lib/ShotInspector.svelte:145
+#: web/lib/ShotInspector.svelte:146
 msgid "In the cut"
 msgstr "I klippningen"
 
@@ -1526,12 +1526,12 @@ msgstr "Behåll originalljud"
 msgid "Keep the original"
 msgstr "Behåll originalet"
 
-#: web/lib/ShotInspector.svelte:120
+#: web/lib/ShotInspector.svelte:121
 #, python-brace-format
 msgid "Kept at {stage}"
 msgstr "Behölls vid {stage}"
 
-#: web/lib/ShotInspector.svelte:175
+#: web/lib/ShotInspector.svelte:176
 msgid "Kept because"
 msgstr "Behölls eftersom"
 
@@ -1568,7 +1568,7 @@ msgstr "Laya-checkpoint"
 msgid "Laya checkpoint URL"
 msgstr "URL till Laya-checkpoint"
 
-#: web/lib/reasons.ts:145
+#: web/lib/reasons.ts:146
 #, python-brace-format
 msgid "Left out at {stage}: {reason}"
 msgstr "Utesluten vid {stage}: {reason}"
@@ -1807,7 +1807,7 @@ msgstr "Modellkontroller inte begärda"
 msgid "Model downloads failed to start."
 msgstr "Nedladdningen av modellerna kunde inte startas."
 
-#: web/lib/ShotInspector.svelte:161
+#: web/lib/ShotInspector.svelte:162
 msgid "Model polish"
 msgstr "Modellens finputsning"
 
@@ -1815,7 +1815,7 @@ msgstr "Modellens finputsning"
 msgid "Model status could not be checked."
 msgstr "Modellernas status kunde inte kontrolleras."
 
-#: web/lib/ShotInspector.svelte:172
+#: web/lib/ShotInspector.svelte:173
 msgid "Model suggestion"
 msgstr "Modellens förslag"
 
@@ -2033,7 +2033,7 @@ msgstr ""
 "Ingen film av en missad månad: ingen äldre månad utan film från i år eller i fjol har {count}"
 " bilder"
 
-#: web/lib/ShotInspector.svelte:163
+#: web/lib/ShotInspector.svelte:164
 msgid "No model read this cut: the rules chose every picture."
 msgstr "Den här klippningen bygger helt på urvalsregler, utan analys av en modell."
 
@@ -2073,7 +2073,7 @@ msgstr ""
 msgid "No on this day film: today's film already exists"
 msgstr "Ingen film ”Den här dagen”: dagens film finns redan"
 
-#: web/lib/ShotInspector.svelte:180
+#: web/lib/ShotInspector.svelte:181
 msgid "No outcome recorded."
 msgstr "Inget resultat sparat."
 
@@ -2119,11 +2119,11 @@ msgstr "Inga bilder kvar för den här filmen: {found} hittade, {dropped} bortva
 msgid "No pictures match this filter."
 msgstr "Inga bilder matchar det här filtret."
 
-#: web/lib/reasons.ts:148
+#: web/lib/reasons.ts:149
 msgid "No reason recorded"
 msgstr "Ingen orsak registrerad"
 
-#: web/lib/ShotInspector.svelte:105
+#: web/lib/ShotInspector.svelte:106
 msgid "No reason recorded for this picture."
 msgstr "Ingen motivering sparad för den här bilden."
 
@@ -2251,7 +2251,7 @@ msgstr "Norr"
 msgid "Not applied to a film you asked for"
 msgstr "Gäller inte en film du bad om"
 
-#: web/lib/reasons.ts:149
+#: web/lib/reasons.ts:150
 msgid "Not in this cut's pool"
 msgstr "Finns inte i det här klippets material"
 
@@ -2373,15 +2373,15 @@ msgstr "Orientering"
 msgid "Other files of pictures already in the pool: {n}"
 msgstr "Andra filer av bilder som redan finns i urvalet: {n}"
 
-#: web/lib/ShotInspector.svelte:136 web/lib/ShotInspector.svelte:148
+#: web/lib/ShotInspector.svelte:137 web/lib/ShotInspector.svelte:149
 msgid "Other picture of this moment"
 msgstr "Annan bild från det här ögonblicket"
 
-#: web/lib/ShotInspector.svelte:128 web/lib/ShotInspector.svelte:130
+#: web/lib/ShotInspector.svelte:129 web/lib/ShotInspector.svelte:131
 msgid "Other pictures of this moment"
 msgstr "Andra bilder från det här ögonblicket"
 
-#: web/lib/reasons.ts:150
+#: web/lib/reasons.ts:151
 msgid "Outcome not recorded for this cut"
 msgstr "Utfallet registrerades inte för det här klippet"
 
@@ -2399,7 +2399,7 @@ msgstr "Utanför albumet, biblioteket eller platsen som filmen ber om: {n}"
 msgid "Outside the film’s dates: {n}"
 msgstr "Utanför filmens datum: {n}"
 
-#: web/lib/reasons.ts:147
+#: web/lib/reasons.ts:148
 #, python-brace-format
 msgid "Outside this memory: kept by {stage}, never offered to the editor"
 msgstr "Utanför det här minnet: behölls vid {stage}, erbjöds aldrig redigeraren"
@@ -2421,7 +2421,7 @@ msgstr "Parametrar att utelämna"
 msgid "Parameters without thinking"
 msgstr "Parametrar utan tänkande"
 
-#: web/lib/ShotInspector.svelte:119
+#: web/lib/ShotInspector.svelte:120
 #, python-brace-format
 msgid "Passed {stages}"
 msgstr "Klarade {stages}"
@@ -2485,7 +2485,7 @@ msgstr "Bara foton"
 msgid "Pick the people"
 msgstr "Välj personerna"
 
-#: web/lib/ShotInspector.svelte:110
+#: web/lib/ShotInspector.svelte:111
 msgid "Picture description"
 msgstr "Bildbeskrivning"
 
@@ -2695,7 +2695,7 @@ msgstr "Analyserar vad varje video visar"
 msgid "Reading your sentence"
 msgstr "Läser din mening"
 
-#: web/lib/ShotInspector.svelte:179
+#: web/lib/ShotInspector.svelte:180
 msgid "Recorded alternative"
 msgstr "Sparat alternativ"
 
@@ -3034,6 +3034,16 @@ msgstr "Visa månadsavdelare"
 msgid "Show more"
 msgstr "Visa mer"
 
+#: web/lib/reasons.ts:145
+#, python-brace-format
+msgid "Shown with other pictures of the cut at {time}"
+msgstr "Visas med andra bilder i klippningen vid {time}"
+
+#: web/lib/ShotInspector.svelte:105
+#, python-brace-format
+msgid "Shown with {count} other pictures"
+msgstr "Visas med {count} andra bilder"
+
 #: web/lib/JobPanel.svelte:100 web/routes/login/+page.svelte:46 web/routes/login/+page.svelte:58
 #: web/routes/login/+page.svelte:72
 msgid "Sign in"
@@ -3349,7 +3359,7 @@ msgstr "Det gick inte att uppdatera etiketten."
 msgid "The local film was removed: Immich holds it now."
 msgstr "Den lokala filmen togs bort: Immich har den nu."
 
-#: web/lib/ShotInspector.svelte:165
+#: web/lib/ShotInspector.svelte:166
 msgid "The model had nothing to say about this picture."
 msgstr "Modellen hade inget att säga om den här bilden."
 
@@ -3374,7 +3384,7 @@ msgstr "Musiken väljs när filmen renderas."
 msgid "The people registry: who is close, their roles, and how they relate."
 msgstr "Personregistret: vem som står nära, deras roller och hur de hänger ihop."
 
-#: web/lib/ShotInspector.svelte:169
+#: web/lib/ShotInspector.svelte:170
 msgid "The picture it replaced"
 msgstr "Bilden den ersatte"
 
@@ -3582,7 +3592,7 @@ msgstr "Slå på"
 msgid "Turned on. Cut again to use them."
 msgstr "Påslaget. Klipp igen för att använda dem."
 
-#: web/lib/reasons.ts:146
+#: web/lib/reasons.ts:147
 #, python-brace-format
 msgid "Undecided at {stage}: {reason}"
 msgstr "Ej avgjort vid {stage}: {reason}"
@@ -3663,7 +3673,7 @@ msgstr "Använd exakta namn från biblioteket; varje bild måste matcha. Ersätt
 msgid "Use the language model"
 msgstr "Använd språkmodellen"
 
-#: web/lib/ShotInspector.svelte:153
+#: web/lib/ShotInspector.svelte:154
 msgid "Use this picture instead"
 msgstr "Använd den här bilden i stället"
 
@@ -3830,7 +3840,7 @@ msgstr "Varför andra förslag hoppades över"
 msgid "Why the cut is empty"
 msgstr "Varför klippet är tomt"
 
-#: web/lib/ShotInspector.svelte:172
+#: web/lib/ShotInspector.svelte:173
 msgid "Why the model replaced the other picture"
 msgstr "Varför modellen ersatte den andra bilden"
 
@@ -3883,7 +3893,7 @@ msgstr "År tillbaka (alla om tomt)"
 msgid "Years to span"
 msgstr "Antal år att spänna över"
 
-#: web/lib/ShotInspector.svelte:105
+#: web/lib/ShotInspector.svelte:106
 msgid "You added it from the pool."
 msgstr "Du lade till den från tillgängliga medier."
 
@@ -3920,11 +3930,11 @@ msgstr "Din session har gått ut. Logga in igen för att se jobbets status."
 msgid "a guess: the longest span and the most pictures"
 msgstr "en gissning: den längsta perioden och flest bilder"
 
-#: web/lib/reasons.ts:154
+#: web/lib/reasons.ts:155
 msgid "a nudity detector flagged it"
 msgstr "en nakenhetsdetektor flaggade den"
 
-#: web/lib/reasons.ts:155
+#: web/lib/reasons.ts:156
 msgid "a nudity detector flagged its motion clip"
 msgstr "en nakenhetsdetektor flaggade rörelseklippet"
 
@@ -3955,7 +3965,7 @@ msgstr "album sträcker sig över mer än sex månader"
 msgid "all of them together"
 msgstr "alla tillsammans"
 
-#: web/lib/reasons.ts:159
+#: web/lib/reasons.ts:160
 msgid "an older reading saw someone uncovered"
 msgstr "en äldre tolkning såg någon avklädd"
 
@@ -4062,19 +4072,19 @@ msgstr "avbrutet: processen stannade innan den var klar"
 msgid "it matches the Immich account name"
 msgstr "stämmer med namnet på Immich-kontot"
 
-#: web/lib/reasons.ts:156
+#: web/lib/reasons.ts:157
 msgid "its caption describes a person wearing only underwear"
 msgstr "bildtexten beskriver en person i bara underkläder"
 
-#: web/lib/reasons.ts:158
+#: web/lib/reasons.ts:159
 msgid "its caption names a private moment"
 msgstr "bildtexten nämner ett privat ögonblick"
 
-#: web/lib/reasons.ts:151
+#: web/lib/reasons.ts:152
 msgid "kept by every pass, not used in the plan"
 msgstr "behölls av alla steg, men användes inte i planen"
 
-#: web/lib/reasons.ts:152
+#: web/lib/reasons.ts:153
 #, python-brace-format
 msgid "marked never to be used by {source}"
 msgstr "markerad av {source} som ”använd aldrig”"
@@ -4083,7 +4093,7 @@ msgstr "markerad av {source} som ”använd aldrig”"
 msgid "married to"
 msgstr "gift med"
 
-#: web/lib/reasons.ts:157
+#: web/lib/reasons.ts:158
 msgid "most of the pictures taken around it are flagged for nudity"
 msgstr "de flesta bilder som tagits runt den är flaggade för nakenhet"
 
@@ -4184,32 +4194,32 @@ msgstr "son till"
 msgid "starting"
 msgstr "startar"
 
-#: web/lib/reasons.ts:173
+#: web/lib/reasons.ts:174
 msgid "the cull"
 msgstr "gallringen"
 
-#: web/lib/reasons.ts:163
+#: web/lib/reasons.ts:164
 msgid "the duplicate review"
 msgstr "dubblettgranskningen"
 
-#: web/lib/reasons.ts:164
+#: web/lib/reasons.ts:165
 msgid "the edited-export check"
 msgstr "kontrollen av redigerade exporter"
 
-#: web/lib/reasons.ts:161
+#: web/lib/reasons.ts:162
 msgid "the family-viewing check"
 msgstr "familjevisningskontrollen"
 
-#: web/lib/reasons.ts:153
+#: web/lib/reasons.ts:154
 #, python-brace-format
 msgid "the family-viewing check held it ({finding})"
 msgstr "familjevisningskontrollen höll kvar den ({finding})"
 
-#: web/lib/reasons.ts:176
+#: web/lib/reasons.ts:177
 msgid "the final cut"
 msgstr "det slutliga klippet"
 
-#: web/lib/reasons.ts:174
+#: web/lib/reasons.ts:175
 msgid "the first cull"
 msgstr "den första gallringen"
 
@@ -4217,51 +4227,51 @@ msgstr "den första gallringen"
 msgid "the library has no albums"
 msgstr "biblioteket har inga album"
 
-#: web/lib/reasons.ts:168
+#: web/lib/reasons.ts:169
 msgid "the memory-worthy read"
 msgstr "läsningen ”värd ett minne”"
 
-#: web/lib/reasons.ts:167
+#: web/lib/reasons.ts:168
 msgid "the owner's tick"
 msgstr "ägarens bock"
 
-#: web/lib/reasons.ts:166
+#: web/lib/reasons.ts:167
 msgid "the owner's tick, after the family-viewing check"
 msgstr "ägarens bock, efter familjevisningskontrollen"
 
-#: web/lib/reasons.ts:170
+#: web/lib/reasons.ts:171
 msgid "the period read"
 msgstr "läsningen av perioden"
 
-#: web/lib/reasons.ts:165
+#: web/lib/reasons.ts:166
 msgid "the picture review"
 msgstr "bildgranskningen"
 
-#: web/lib/reasons.ts:172
+#: web/lib/reasons.ts:173
 msgid "the recurring-activity question"
 msgstr "frågan om återkommande aktiviteter"
 
-#: web/lib/reasons.ts:162
+#: web/lib/reasons.ts:163
 msgid "the shareability check"
 msgstr "delbarhetskontrollen"
 
-#: web/lib/reasons.ts:175
+#: web/lib/reasons.ts:176
 msgid "the source check"
 msgstr "källkontrollen"
 
-#: web/lib/reasons.ts:169
+#: web/lib/reasons.ts:170
 msgid "the standing read"
 msgstr "läsningen av betydelse"
 
-#: web/lib/reasons.ts:171
+#: web/lib/reasons.ts:172
 msgid "the story weighing"
 msgstr "viktningen av berättelserna"
 
-#: web/lib/reasons.ts:178
+#: web/lib/reasons.ts:179
 msgid "the structure pass"
 msgstr "strukturgenomgången"
 
-#: web/lib/reasons.ts:177
+#: web/lib/reasons.ts:178
 msgid "the timing trim"
 msgstr "tidsbeskärningen"
 

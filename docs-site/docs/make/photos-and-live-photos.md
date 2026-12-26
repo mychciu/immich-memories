@@ -38,6 +38,23 @@ Photos can fill the frame instead. **Crop photos around faces** cuts a portrait'
 
 To make a video-only film, untick **Include photos** under **Length and pictures**, pass `--no-photos` on the CLI, or set `photos.enabled: false` in YAML.
 
+## Walls and mosaics
+
+A film leaves most pictures out. Some of them come back as a group: many pictures on one screen, around one or two photos the film already has.
+
+- **A wall** is a straight grid. The camera pulls back from a photo and the others settle around it.
+- **A mosaic** leans a few degrees, left or right, and its rows or columns glide in from opposite sides.
+
+A group opens on one of the film's photos, ends on one that comes forward and fills the screen, or does both. Those photos are full screen for about 2.4 seconds each, and the complete group stands still for about 2.5 to 3 seconds, longer with more pictures. When the film has music, each wave of pictures lands on a beat.
+
+The other pictures come from the same moment or the days around it, and never from another part of the film: the order stays by date. They pass the same privacy and quality checks as any shot. A group has 6 to 15 pictures (10 at most in a square film). With fewer good ones, there is no group. Every picture keeps close to its own shape, no face is cut, and the background is a blur of the film's own photos.
+
+A film with enough pictures gets about one group every 35 to 45 seconds. A film without them gets none. The film can run up to 8 % longer to make room, and photos around a group may be a little shorter. No picture of the cut is dropped for it. The same film made again has the same groups.
+
+Every tier has them, and any processor that renders films can draw them: [what each effect needs](../get-started/choose-your-setup.md#effects-by-machine). They appear in films rendered by the app itself; a [render worker](../better/gpu-render.md) makes the film without them for now. If a group can't be drawn, its photos play on their own as usual.
+
+To turn it off, untick **Enabled** under **Effects** in Settings, or set `effects.enabled: false`.
+
 ## Live Photos
 
 A Live Photo enters the cut as one photograph. Nearby Live Photos are stitched into one clip, and that clip plays as motion when it lasts at least 2.5 seconds and really moves. A lone Live Photo plays its own clip by the same rule. Anything shorter plays as its still, with the same zoom and pan as any photo: a 1.2-second clip is half a sentence, while a 2.9-second one carries a moment.
