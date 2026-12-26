@@ -442,6 +442,8 @@ def compose_shared_slots(
         after = groups[number + 1][0] if number + 1 < len(groups) else None
         joins = _join_overlaps(group, before, after, settings)
         entrance = entrance_of[group[0].asset_id]
+        if settings.soft_look is not None:
+            entrance = settings.soft_look.entrance(group, entrance)
         try:
             composed.append(
                 render_shared_slot(

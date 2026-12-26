@@ -34,6 +34,17 @@ in `config.yaml`). That checks at most once a day, shows a banner you can dismis
 line to the run log. It is off by default because it is a call to GitHub; the
 [request](../reference/privacy-egress.md#update-check) carries nothing about your install.
 
+## To 1.4.0
+
+### Titles and cards go through the pictures, not through white
+
+`title_screens.fade_color` is now `blur` by default: the title, the month, year and place cards and the
+ending go in and out of focus on the film's own pictures. Only the default changed: a `white` or
+`black` in your config file, environment or saved settings stays, even if you saved it when `white` was
+the default.
+To get the white fades back, set `fade_color: white`; to render without any effect, set
+`effects.enabled: false`. A film re-rendered from a cut made before 1.4 looks as it did.
+
 ## From 1.1 to 1.2.0
 
 ### Back up the store first: 1.1 can't open it afterwards

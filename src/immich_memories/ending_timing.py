@@ -59,13 +59,15 @@ def fading(progress: float) -> float:
     return smooth((progress - FADE_FROM) / (1 - FADE_FROM))
 
 
-def motion_shape(borrowed: float, duration: float) -> tuple[float, float, float, float]:
+def motion_shape(
+    borrowed: float, duration: float, soft_by: float = SOFT_BY
+) -> tuple[float, float, float, float]:
     """(seconds at full speed, seconds slowing down, footage left for that, exponent).
 
     The footage left is `1 - (1 - t)^exponent` of the slowing part, whose slope at its
     start is the clip's own speed, so the picture never changes speed abruptly.
     """
-    soft = SOFT_BY * duration
+    soft = soft_by * duration
     full_speed = min(max(0.0, 2 * borrowed - soft), borrowed)
     slowing, left = soft - full_speed, borrowed - full_speed
     if left <= 0 or slowing <= left:

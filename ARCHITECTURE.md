@@ -475,6 +475,8 @@ The four core orchestrators and their composed services:
 - `AssemblyEngine` (assembly_engine.py): strategy-based multi-clip assembly
 - `join_policy.py`: the kind of every join (cut, fade, long fade, dip) and the frames it takes; `smart` reads moment, place, day and chapter cards, never chance
 - `split_edits.py`: J and L cuts, pure: where the sound changes hands at each join between two videos, from the speech the cut heard, and the sample windows that keep the film's length; `streaming_audio.py` renders them
+- `soft_look.py`: what a film with effects does at its joins: no fade between two shots that may show a face, no shared slot sliding a face over the edge (`generate_soft_look.py` decides which films, from the run's own assets); `soft_focus.py` is the blur a dip goes through
+- `picture_cards.py`: month, year and place cards over the blur of the shots beside them, drawn once the divider planner has placed them
 - `beat_cuts.py`: cuts on the beat, pure: each join moves onto the music's beat within what its outgoing shot allows (a photo or a shared slot of photos a beat either way, a video or a slot holding one up to 150 ms later into footage past its window, a card not at all), the film drifting at most a beat
 - `beat_layout.py`: runs `beat_cuts` on the film as it will be composed (`timeline_preview.film_sequence`), before the title borrows the first clip's opening and the ending the last clip's close, so a still it redraws is drawn once and the title plays from that drawing; `TitleInserter` calls it on every film
 - `margin_sound.py`: a video cut's sound beyond its window, kept beside the segment at preparation (and banked with it), and where the picture's sound sits in it, found by matching the sound itself
@@ -1051,6 +1053,9 @@ src/immich_memories/
 ├── processing/                 # Video processing & assembly
 │   ├── video_assembler.py      # VideoAssembler (composes 5 services)
 │   ├── assembly_engine.py      # AssemblyEngine: strategy-based multi-clip assembly
+│   ├── picture_cards.py        # cards over the blur of the shots on either side of them
+│   ├── soft_focus.py           # a frame out of focus, in any layout
+│   ├── soft_look.py            # joins of a film with effects: which fades play straight, how cells enter
 │   ├── join_policy.py          # join kinds and lengths; the content-aware smart policy
 │   ├── beat_cuts.py            # joins moved onto the music's beat
 │   ├── beat_layout.py          # the beat's lengths, set before titles borrow
@@ -1692,6 +1697,7 @@ src/immich_memories/
 ├── generate_music_first.py     # Music made before the film is drawn, and its beats
 ├── generate_photos.py          # Photo rendering, budget allocation, clip merging
 ├── generate_canvas.py          # The one pixel canvas a render uses, its automatic orientation read from the cut
+├── generate_soft_look.py       # Which renders join their shots and cards through the film's own pictures
 ├── generate_dynamic.py         # Which of a cut's planned units the render draws, and for how long
 ├── generate_shot_layout.py     # The run's shared slots as selection decided them, laid out before preparation
 ├── generate_privacy.py         # GPS anonymization, fake names/cities, trip titles

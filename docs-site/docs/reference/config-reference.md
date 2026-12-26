@@ -802,7 +802,7 @@ title_screens:
   locale: "auto"                 # en fr nl de es it pt-BR pt-PT pl cs sv ru ja zh-Hans ko, or auto
   style_mode: "auto"             # auto (mood-based), random, or a named preset
   # Named presets: modern_warm, elegant_minimal, vintage_charm, playful_bright, soft_romantic
-  fade_color: "white"            # white or black at the opening and closing
+  fade_color: "blur"             # blur, white or black around titles, cards and the ending
   animated_background: true      # Animated titles and smooth map flights
   show_month_dividers: true      # When the video spans several months (all-or-none)
   use_first_name_only: true      # "Riley" instead of "Riley Smith" in titles
@@ -815,11 +815,25 @@ half of its Immich description. The results miss too often for now: the
 [planned rework](https://github.com/sam-dumont/immich-memories/issues/2594) tracks it. Off, every film gets the app's own title, no summary,
 and its Immich description is the title. `--llm-title` and `--no-llm-title` decide for one run.
 
-`fade_color` chooses the opening and closing fade. `animated_background` controls movement;
+`fade_color` chooses what titles, cards and the ending go through: `blur` is the film's own pictures
+out of focus, `white` and `black` are fades. `blur` plays as `white` in a film without effects. `animated_background` controls movement;
 the colour palette and custom fonts are not configurable today.
 `animated_background: false` keeps the gradient still (no rotation, colour pulse or vignette pulse)
 and uses three-view map journeys, which is what `preset: fast` selects. The
 `immich-memories titles` command exposes more of the look as flags for previewing.
+
+## Effects
+
+```yaml
+effects:
+  enabled: true                  # Join shots and cards through the film's own pictures
+```
+
+With `enabled: true`, a film goes in and out of its title, cards and ending through a blur of its own
+pictures (`title_screens.fade_color: blur`), and two shots that both show a face never fade into each
+other. `false` renders every film as 1.2 did. The choice of shots, their order and the film's length are
+the same either way. A cut made before 1.4 and a film drawn by a [render worker](#render-worker) go
+without effects.
 
 ## Trip detection
 

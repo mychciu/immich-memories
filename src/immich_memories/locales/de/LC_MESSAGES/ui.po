@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  immich-memories\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 09:33+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -134,7 +134,7 @@ msgstr "Hinzufügen"
 msgid "Add a relationship"
 msgstr "Eine Beziehung hinzufügen"
 
-#: web/lib/RenderPanel.svelte:271 web/lib/settingLabels.ts:59
+#: web/lib/RenderPanel.svelte:272 web/lib/settingLabels.ts:59
 msgid "Add date overlay"
 msgstr "Datum einblenden"
 
@@ -191,7 +191,7 @@ msgstr "Album „{album}“ ist von {before} auf {count} Bilder gewachsen"
 msgid "Album '{album}', a {days}-day trip, has grown from {before} to {count} pictures"
 msgstr "Album „{album}“, eine Reise von {days} Tagen, ist von {before} auf {count} Bilder gewachsen"
 
-#: web/lib/RenderPanel.svelte:324 web/lib/UploadFilm.svelte:46 web/lib/settingLabels.ts:147
+#: web/lib/RenderPanel.svelte:325 web/lib/UploadFilm.svelte:46 web/lib/settingLabels.ts:147
 msgid "Album name"
 msgstr "Albumname"
 
@@ -286,13 +286,13 @@ msgid "Anyone. Only pictures nothing held back: no detector flag, no private mom
 msgstr "Alle. Nur Bilder ohne Einschränkung: kein Detektorhinweis, kein privater Moment."
 
 #: web/lib/RenderPanel.svelte:210 web/lib/RenderPanel.svelte:216 web/lib/RenderPanel.svelte:225
-#: web/lib/RenderPanel.svelte:248 web/lib/RenderPanel.svelte:254 web/lib/RenderPanel.svelte:260
-#: web/lib/RenderPanel.svelte:266 web/lib/RenderPanel.svelte:324 web/lib/UploadFilm.svelte:47
+#: web/lib/RenderPanel.svelte:249 web/lib/RenderPanel.svelte:255 web/lib/RenderPanel.svelte:261
+#: web/lib/RenderPanel.svelte:267 web/lib/RenderPanel.svelte:325 web/lib/UploadFilm.svelte:47
 #: web/routes/create/+page.svelte:597
 msgid "As configured"
 msgstr "Wie konfiguriert"
 
-#: web/lib/RenderPanel.svelte:234
+#: web/lib/RenderPanel.svelte:235
 msgid "As generate decides"
 msgstr "Wie generate entscheidet"
 
@@ -316,11 +316,11 @@ msgstr "Audio"
 msgid "Auto (match the mood)"
 msgstr "Automatisch (passend zur Stimmung)"
 
-#: web/lib/RenderPanel.svelte:242 web/lib/labels.ts:39
+#: web/lib/RenderPanel.svelte:243 web/lib/labels.ts:39
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: web/lib/RenderPanel.svelte:286
+#: web/lib/RenderPanel.svelte:287
 msgid "Automatic (as configured)"
 msgstr "Automatisch (wie konfiguriert)"
 
@@ -394,11 +394,15 @@ msgstr "Geburtstag ({age} Jahre), {count} Bilder"
 msgid "Birthday to birthday"
 msgstr "Von Geburtstag zu Geburtstag"
 
-#: web/lib/RenderPanel.svelte:226
+#: web/lib/RenderPanel.svelte:227
 msgid "Black"
 msgstr "Schwarz"
 
-#: web/lib/RenderPanel.svelte:266
+#: web/lib/RenderPanel.svelte:226
+msgid "Blur of the pictures"
+msgstr "Unschärfe der Bilder"
+
+#: web/lib/RenderPanel.svelte:267
 msgid "Blurred background"
 msgstr "Unscharfer Hintergrund"
 
@@ -442,7 +446,7 @@ msgstr "API-Schlüssel für Bildunterschriften"
 msgid "Caption base URL"
 msgstr "Basis-URL für Bildunterschriften"
 
-#: web/lib/RenderPanel.svelte:272 web/lib/settingLabels.ts:60
+#: web/lib/RenderPanel.svelte:273 web/lib/settingLabels.ts:60
 msgid "Caption clips with their place"
 msgstr "Ortsnamen bei Clips einblenden"
 
@@ -707,11 +711,11 @@ msgstr "Personen konnten nicht geladen werden."
 msgid "Could not read {what} from Immich ({error}); that detector skipped"
 msgstr "„{what}“ konnte nicht aus Immich gelesen werden ({error}); diese Erkennung wurde übersprungen"
 
-#: web/lib/RenderPanel.svelte:267
+#: web/lib/RenderPanel.svelte:268
 msgid "Crop photos around faces"
 msgstr "Fotos um die Gesichter zuschneiden"
 
-#: web/lib/RenderPanel.svelte:267
+#: web/lib/RenderPanel.svelte:268
 msgid "Crop photos with faces, blur the rest"
 msgstr "Fotos mit Gesichtern zuschneiden, sonst unscharf"
 
@@ -1236,7 +1240,7 @@ msgstr "Gesichter werden gesucht"
 msgid "First names only"
 msgstr "Nur Vornamen"
 
-#: web/lib/RenderPanel.svelte:266
+#: web/lib/RenderPanel.svelte:267
 msgid "Fit with bars"
 msgstr "Mit Balken einpassen"
 
@@ -1252,7 +1256,7 @@ msgstr "Schlüssel des Flash-Dienstes"
 msgid "Folder"
 msgstr "Ordner"
 
-#: web/lib/RenderPanel.svelte:252 web/lib/settingLabels.ts:71
+#: web/lib/RenderPanel.svelte:253 web/lib/settingLabels.ts:71
 msgid "Format"
 msgstr "Format"
 
@@ -1347,7 +1351,7 @@ msgstr "In der Immich-Zeitleiste ausgeblendet: {n}"
 msgid "Hide the family tree"
 msgstr "Stammbaum ausblenden"
 
-#: web/lib/RenderPanel.svelte:260
+#: web/lib/RenderPanel.svelte:261
 msgid "High"
 msgstr "Hoch"
 
@@ -1521,7 +1525,7 @@ msgstr "Getrennt halten"
 msgid "Keep downloaded videos"
 msgstr "Heruntergeladene Videos behalten"
 
-#: web/lib/RenderPanel.svelte:283
+#: web/lib/RenderPanel.svelte:284
 msgid "Keep original audio"
 msgstr "Originalton behalten"
 
@@ -1542,7 +1546,7 @@ msgstr "Beibehalten, weil"
 msgid "Label"
 msgstr "Bezeichnung"
 
-#: web/lib/RenderPanel.svelte:242
+#: web/lib/RenderPanel.svelte:243
 msgid "Landscape"
 msgstr "Querformat"
 
@@ -1665,7 +1669,7 @@ msgstr "Deine Mediathek wird nach passenden Erinnerungen durchsucht …"
 msgid "Looks linked to"
 msgstr "Wirkt verknüpft mit"
 
-#: web/lib/RenderPanel.svelte:261
+#: web/lib/RenderPanel.svelte:262
 msgid "Low"
 msgstr "Niedrig"
 
@@ -1719,7 +1723,7 @@ msgstr "Marqo-ONNX-URL"
 msgid "Marqo ONNX model"
 msgstr "Marqo-ONNX-Modell"
 
-#: web/lib/RenderPanel.svelte:248
+#: web/lib/RenderPanel.svelte:249
 msgid "Match the sources"
 msgstr "Wie die Quellen"
 
@@ -1751,7 +1755,7 @@ msgstr "Bewegung in Videoclips messen"
 msgid "Measuring the pictures"
 msgstr "Bilder werden vermessen"
 
-#: web/lib/RenderPanel.svelte:261
+#: web/lib/RenderPanel.svelte:262
 msgid "Medium"
 msgstr "Mittel"
 
@@ -1857,7 +1861,7 @@ msgstr "Muttertag"
 msgid "Multi-Person"
 msgstr "Mehrere Personen"
 
-#: web/lib/PhaseTimeline.svelte:9 web/lib/RenderPanel.svelte:282
+#: web/lib/PhaseTimeline.svelte:9 web/lib/RenderPanel.svelte:283
 msgid "Music"
 msgstr "Musik"
 
@@ -1877,7 +1881,7 @@ msgstr "Musikdienst fehlgeschlagen; nächster Dienst wird versucht"
 msgid "Music upload quota (MB)"
 msgstr "Upload-Kontingent für Musik (MB)"
 
-#: web/lib/RenderPanel.svelte:315
+#: web/lib/RenderPanel.svelte:316
 msgid "Music volume:"
 msgstr "Musiklautstärke:"
 
@@ -2048,7 +2052,7 @@ msgstr "Kein Monatsfilm: der letzte abgeschlossene Monat hat schon einen Film"
 msgid "No month film: the last completed month has no pictures"
 msgstr "Kein Monatsfilm: der letzte abgeschlossene Monat hat keine Bilder"
 
-#: web/lib/RenderPanel.svelte:287 web/lib/settingLabels.ts:121
+#: web/lib/RenderPanel.svelte:288 web/lib/settingLabels.ts:121
 msgid "No music"
 msgstr "Keine Musik"
 
@@ -2367,7 +2371,7 @@ msgstr "Ein- und Ausblendung"
 msgid "Order and timecodes from the saved cut."
 msgstr "Reihenfolge und Zeitcodes des gespeicherten Schnitts."
 
-#: web/lib/RenderPanel.svelte:240
+#: web/lib/RenderPanel.svelte:241
 msgid "Orientation"
 msgstr "Ausrichtung"
 
@@ -2540,7 +2544,7 @@ msgstr "Verfügbare Medien"
 msgid "Port"
 msgstr "Port"
 
-#: web/lib/RenderPanel.svelte:243
+#: web/lib/RenderPanel.svelte:244
 msgid "Portrait"
 msgstr "Hochformat"
 
@@ -2605,7 +2609,7 @@ msgstr "Voreinstellung"
 msgid "Preview"
 msgstr "Vorschau"
 
-#: web/lib/RenderPanel.svelte:294
+#: web/lib/RenderPanel.svelte:295
 msgid "Preview a track"
 msgstr "Musikstück anhören"
 
@@ -2617,7 +2621,7 @@ msgstr "Vorschau mit dieser Auswahl"
 msgid "Previous stages"
 msgstr "Vorherige Schritte"
 
-#: web/lib/RenderPanel.svelte:278
+#: web/lib/RenderPanel.svelte:279
 msgid "Privacy mode: blur every picture and scramble names"
 msgstr "Datenschutzmodus: Jedes Bild verwischen und Namen verfremden"
 
@@ -2645,7 +2649,7 @@ msgstr "Öffentliche URL"
 msgid "Put it back"
 msgstr "Zurücklegen"
 
-#: web/lib/RenderPanel.svelte:258 web/lib/settingLabels.ts:76
+#: web/lib/RenderPanel.svelte:259 web/lib/settingLabels.ts:76
 msgid "Quality"
 msgstr "Qualität"
 
@@ -2746,7 +2750,7 @@ msgstr "Diese Beziehung entfernen"
 msgid "Removed"
 msgstr "Entfernt"
 
-#: web/lib/RenderPanel.svelte:180 web/lib/RenderPanel.svelte:181 web/lib/RenderPanel.svelte:330
+#: web/lib/RenderPanel.svelte:180 web/lib/RenderPanel.svelte:181 web/lib/RenderPanel.svelte:331
 msgid "Render"
 msgstr "Rendern"
 
@@ -2778,7 +2782,7 @@ msgstr "Jetzt neu scannen"
 msgid "Rescan the library"
 msgstr "Mediathek neu scannen"
 
-#: web/lib/RenderPanel.svelte:246 web/lib/settingLabels.ts:72
+#: web/lib/RenderPanel.svelte:247 web/lib/settingLabels.ts:72
 msgid "Resolution"
 msgstr "Auflösung"
 
@@ -2875,7 +2879,7 @@ msgstr "Speichern"
 msgid "Save Config"
 msgstr "Konfiguration speichern"
 
-#: web/lib/RenderPanel.svelte:330
+#: web/lib/RenderPanel.svelte:331
 msgid "Save and render"
 msgstr "Speichern und rendern"
 
@@ -2941,7 +2945,7 @@ msgstr "Gespeichert unter: {output_path}"
 msgid "Scale mode"
 msgstr "Skalierungsmodus"
 
-#: web/lib/RenderPanel.svelte:264
+#: web/lib/RenderPanel.svelte:265
 msgid "Scaling Mode"
 msgstr "Skalierungsmodus"
 
@@ -3094,7 +3098,7 @@ msgstr "Einige Bilder wurden ohne Beschreibungen in den Schnitt aufgenommen."
 msgid "Sort albums by"
 msgstr "Alben sortieren nach"
 
-#: web/lib/RenderPanel.svelte:284
+#: web/lib/RenderPanel.svelte:285
 msgid "Sound recorded in videos and Live Photos. Turn off for music only, or silence with No music."
 msgstr ""
 "Ton aus Videos und Live Photos. Ausschalten für nur Musik oder einen stummen Film mit „Keine "
@@ -3128,7 +3132,7 @@ msgstr "Sprache"
 msgid "Spring"
 msgstr "Frühling"
 
-#: web/lib/RenderPanel.svelte:243
+#: web/lib/RenderPanel.svelte:244
 msgid "Square"
 msgstr "Quadratisch"
 
@@ -3182,7 +3186,7 @@ msgstr "Strukturierte Ausgabe"
 msgid "Style mode"
 msgstr "Stilmodus"
 
-#: web/lib/RenderPanel.svelte:230
+#: web/lib/RenderPanel.svelte:231
 msgid "Subtitle"
 msgstr "Untertitel"
 
@@ -3287,7 +3291,7 @@ msgstr "Der Schnitt konnte nicht gestartet werden."
 msgid "The cut is ready."
 msgstr "Der Schnitt ist fertig."
 
-#: web/lib/RenderPanel.svelte:236
+#: web/lib/RenderPanel.svelte:237
 msgid "The dates and places, never a model"
 msgstr "Aufnahmedatum und Ort, ohne Modell"
 
@@ -3365,7 +3369,7 @@ msgstr ""
 "zuerst die Vorschau: Sie zeigt, wie jeder Satzteil verstanden wurde und wie viele Bilder "
 "passen. Dabei wird noch kein Film erstellt."
 
-#: web/lib/RenderPanel.svelte:235
+#: web/lib/RenderPanel.svelte:236
 msgid "The model, when one is configured"
 msgstr "Das Modell, wenn eines konfiguriert ist"
 
@@ -3381,7 +3385,7 @@ msgstr "Das Personenregister: wer nahesteht, welche Rollen sie haben und wie sie
 msgid "The picture it replaced"
 msgstr "Das ersetzte Bild"
 
-#: web/lib/RenderPanel.svelte:275
+#: web/lib/RenderPanel.svelte:276
 msgid ""
 "The place is Immich's. With geocoding on (Settings, network), it names the district in the "
 "film's language, through the public Nominatim or network.geocoding_url."
@@ -3398,7 +3402,7 @@ msgstr "Die verfügbaren Medien"
 msgid "The preview could not start."
 msgstr "Die Vorschau konnte nicht starten."
 
-#: web/lib/RenderPanel.svelte:288
+#: web/lib/RenderPanel.svelte:289
 msgid "The previewed track"
 msgstr "Das angehörte Musikstück"
 
@@ -3505,7 +3509,7 @@ msgstr "Zeit noch unbekannt"
 msgid "Timeout (seconds)"
 msgstr "Timeout (Sekunden)"
 
-#: web/lib/RenderPanel.svelte:229
+#: web/lib/RenderPanel.svelte:230
 msgid "Title (decided as generate decides when empty)"
 msgstr "Titel (von generate gewählt, wenn leer)"
 
@@ -3623,7 +3627,7 @@ msgstr "Updates"
 msgid "Upgrading guide"
 msgstr "Upgrade-Anleitung"
 
-#: web/lib/RenderPanel.svelte:297
+#: web/lib/RenderPanel.svelte:298
 msgid "Upload a track"
 msgstr "Musikstück hochladen"
 
@@ -3641,7 +3645,7 @@ msgstr ""
 msgid "Upload film"
 msgstr "Film hochladen"
 
-#: web/lib/RenderPanel.svelte:322
+#: web/lib/RenderPanel.svelte:323
 msgid "Upload the film to Immich"
 msgstr "Film zu Immich hochladen"
 
@@ -3676,7 +3680,7 @@ msgstr "Sprachmodell verwenden"
 msgid "Use this picture instead"
 msgstr "Stattdessen dieses Bild verwenden"
 
-#: web/lib/RenderPanel.svelte:307
+#: web/lib/RenderPanel.svelte:308
 msgid "Use this track"
 msgstr "Dieses Musikstück verwenden"
 
@@ -3804,7 +3808,7 @@ msgstr "Wann"
 msgid "Where"
 msgstr "Wo"
 
-#: web/lib/RenderPanel.svelte:226
+#: web/lib/RenderPanel.svelte:227
 msgid "White"
 msgstr "Weiß"
 
@@ -3820,7 +3824,7 @@ msgstr "Wer wer ist, welche Rollen und Beziehungen es gibt."
 msgid "Who may see it"
 msgstr "Wer es sehen darf"
 
-#: web/lib/RenderPanel.svelte:232
+#: web/lib/RenderPanel.svelte:233
 msgid "Who names the film"
 msgstr "Wer den Film benennt"
 
@@ -3917,7 +3921,7 @@ msgstr ""
 "Dein erster Film benötigt diese Modelldateien. Der Download beginnt erst, wenn du auf den "
 "Button drückst."
 
-#: web/lib/RenderPanel.svelte:328
+#: web/lib/RenderPanel.svelte:329
 msgid ""
 "Your latest changes are in no revision yet. Rendering saves them as a new revision first, so "
 "the film has them."

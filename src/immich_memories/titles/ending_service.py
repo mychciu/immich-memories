@@ -17,6 +17,7 @@ from immich_memories.processing.ffmpeg_runner import run_ffmpeg
 from immich_memories.processing.ffmpeg_threads import with_cpu_threads
 from immich_memories.processing.hardware_encode import apply_hardware_encode
 from immich_memories.processing.hdr_utilities import WHITE_10BIT, get_colorspace_filter
+from immich_memories.processing.soft_look import BLUR
 from immich_memories.titles.ffmpeg_pipe import StderrDrain
 
 from .encoding import title_color_filter, title_encoder_args
@@ -35,9 +36,9 @@ def blur_sigma(height: int) -> float:
     return max(1, int(height * BLUR_RADIUS_SHARE)) / 3 / BLUR_DOWNSCALE
 
 
-def _moving_picture(borrowed: float, duration: float) -> str:
+def _moving_picture(borrowed: float, duration: float, soft_by: float) -> str:
     """The `setpts` expression that shows each source frame when `source_seconds` reaches it."""
-    full_speed, slowing, left, exponent = motion_shape(borrowed, duration)
+    full_speed, slowing, left, exponent = motion_shape(borrowed, duration, soft_by)
     if not slowing:
         return "PTS"
     slowed = f"(T-{full_speed:.6f})/{left:.6f}"
@@ -82,6 +83,8 @@ class EndingService:
     ) -> None:
         """The last picture plays on while it softens and goes to the fade colour.
 
+        With `fade_color` "blur" there is no colour to go to: it softens until the last frame.
+
         `clip_path` is the last clip's borrowed end, already on the film's canvas and in its
         transfer, so the first frame follows the clip's last one with nothing converted.
         """
@@ -96,6 +99,8 @@ class EndingService:
         neutral = 512
         if not ten_bit:
             luma, neutral = luma // 4, neutral // 4
+        no_colour = fade_color == BLUR
+        soft_by = 1.0 if no_colour else SOFT_BY
         sigma = blur_sigma(height)
         small = (max(2, width // BLUR_DOWNSCALE), max(2, height // BLUR_DOWNSCALE))
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -103,20 +108,24 @@ class EndingService:
         # WHY every stream carries the film's tags: scale converts between two that differ,
         # and a mask read as a colour comes out clipped.
         tagged = f"format={layout}{get_colorspace_filter(transfer)}:range=tv"
-        soft_mask = _share_over_time(0.0, SOFT_BY, frames, fps, size, tagged)
+        soft_mask = _share_over_time(0.0, soft_by, frames, fps, size, tagged)
         colour_mask = _share_over_time(FADE_FROM, 1.0, frames, fps, size, tagged)
         graph = (
-            f"[0:v]setpts={_moving_picture(borrowed, duration)},fps={fps},"
+            f"[0:v]setpts={_moving_picture(borrowed, duration, soft_by)},fps={fps},"
             f"tpad=stop_mode=clone:stop=-1,trim=end_frame={frames},{tagged},"
             "split[sharp][copy];"
             f"[copy]scale={small[0]}:{small[1]}:flags=area,gblur=sigma={sigma:.3f},"
             f"scale={width}:{height}:flags=bicubic,{tagged}[soft];"
             f"{soft_mask}[softening];[sharp][soft][softening]maskedmerge[softened];"
-            f"color=c=black:s={width}x{height}:r={fps},{tagged},"
+        )
+        to_colour = (
+            "[softened]null"
+            if no_colour
+            else f"color=c=black:s={width}x{height}:r={fps},{tagged},"
             f"lutyuv=y={luma}:u={neutral}:v={neutral}[colour];"
             f"{colour_mask}[fading];[softened][colour][fading]maskedmerge"
-            f",format={encoding_plan.pixel_format}[video]"
         )
+        graph += f"{to_colour},format={encoding_plan.pixel_format}[video]"
         cmd = [
             "ffmpeg", "-y", "-i", str(clip_path),
             "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={duration}",

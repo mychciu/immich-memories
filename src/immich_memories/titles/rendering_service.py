@@ -178,12 +178,14 @@ class RenderingService:
         fade_to_white: bool = False,
         frame_progress: Callable[[int, int], None] | None = None,
         content_continues: bool = False,
+        backdrop: np.ndarray | None = None,
     ) -> Path:
         """Create title video using GPU or PIL renderer.
 
         The immutable encoding plan is read from the title config.
         `content_continues` says the film goes on from the frame after the
         content clip's last, so a still background is taken from that end.
+        `backdrop` is that still, already blurred and in the film's transfer.
         """
         encoding_plan = self.config.encoding_plan
         if self._use_gpu and (kernels := self._kernels) is not None:
@@ -209,7 +211,9 @@ class RenderingService:
             )
         frame_transfer = HdrTransfer.NONE
         # Keep the CPU background still: moving it makes NAS software encoding costly.
-        if background_image is None and content_clip_path is not None:
+        if background_image is None and backdrop is not None:
+            background_image, frame_transfer = backdrop, encoding_plan.target_transfer
+        elif background_image is None and content_clip_path is not None:
             background_image = self._extract_blurred_frame(
                 content_clip_path,
                 width,
@@ -237,6 +241,7 @@ class RenderingService:
             fade_to_white=fade_to_white,
             fade_color=self.config.fade_color,
             frame_progress=frame_progress,
+            over_pictures=backdrop is not None,
         )
 
     def _create_gpu_title(
@@ -311,7 +316,10 @@ class RenderingService:
             gradient_rotation=0.0 if has_content else (10.0 if animated_background else 0.0),
             color_pulse_amount=0.0 if has_content else (0.03 if animated_background else 0.0),
             vignette_pulse=0.0 if has_content else (0.05 if animated_background else 0.0),
-            vignette_strength=TEXT_VIGNETTE if has_content else 0.3,
+            # A film without white in its cards has none at the edges of its title either.
+            vignette_strength=(
+                0.0 if self.config.over_pictures else TEXT_VIGNETTE if has_content else 0.3
+            ),
             is_birthday=is_birthday,
             reverse_blur=is_ending,
         )
@@ -462,7 +470,7 @@ class RenderingService:
                 subtitle,
                 output_path,
                 config,
-                fade_from_white=True,
+                fade_from_white=not self.config.over_pictures,
                 fade_color=self.config.fade_color,
                 encoding_plan=encoding_plan,
             )
@@ -482,7 +490,7 @@ class RenderingService:
             duration=duration,
             fps=fps,
             animated_background=False,
-            fade_from_white=True,
+            fade_from_white=not self.config.over_pictures,
             fade_color=self.config.fade_color,
             encoding_plan=encoding_plan,
         )

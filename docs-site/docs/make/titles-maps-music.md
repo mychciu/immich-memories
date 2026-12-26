@@ -74,18 +74,20 @@ and files you named with `--output` are shown as they are.
 
 ## Opening and closing fades
 
-Choose **Opening and closing fade** under **Render**: white, black, or **As configured**. This changes the fade at both ends of the title sequence for this film. Title screens must be enabled.
+Choose **Opening and closing fade** under **Render**: **Blur of the pictures**, white, black, or **As configured**. This changes how this film goes in and out of its title, its cards and its ending. Title screens must be enabled.
+
+**Blur of the pictures** is the default. The title comes into focus on the first picture, a month, year or place card lies over the shots on either side of it, and the last picture goes out of focus until the film ends. No white, no black. It is one of the film's effects: with `effects.enabled: false`, for a cut made before 1.4, and on a [render worker](../run/reference/rendering.md), the film fades to white instead.
 
 Set the default in **Settings → title screens → fade_color**, or in your configuration:
 
 ```yaml
 title_screens:
-  fade_color: black  # white is the default
+  fade_color: black  # blur is the default
 ```
 
 For one CLI render, add `--fade-color black` to `generate` or `runs render`. The override leaves your saved default alone.
 
-The same colour is the one a film dips through between shots: see [How shots join](#how-shots-join).
+A colour you choose is also the one a film dips through between shots: see [How shots join](#how-shots-join).
 
 ## How shots join
 
@@ -94,9 +96,11 @@ The same colour is the one a film dips through between shots: see [How shots joi
 - two shots of one moment (taken within 10 minutes and 2 km of each other) are cut together;
 - a new moment the same day fades in over the transition length (0.5 s by default);
 - a new day fades in over twice that;
-- a month or year divider, a location card or a map move gets a dip: the shot before it goes to the fade colour, the card comes up out of it, and the same on the way out. When the next shot is a pair or three shots side by side, the card fades into them instead.
+- a month or year divider, a location card or a map move gets a dip: the shot before it goes out of focus (or to the fade colour), the card comes up out of it, and the same on the way out. When the next shot is a pair or three shots side by side, the card fades into them instead.
 
-The same cut always gets the same joins. **Crossfade** fades everywhere, **Hard cut** cuts everywhere and **Dip to the fade colour** dips at every join. The opening title always deblurs straight into the first clip, and the last clip always cuts into the ending.
+The same cut always gets the same joins. **Crossfade** fades everywhere, **Hard cut** cuts everywhere and **Dip to the fade colour** dips at every join. With effects on, two shots that both show a face never fade into each other: they cut in the middle of that fade, so the film keeps its length and its beat.
+
+The opening title always deblurs straight into the first clip, and the last clip always cuts into the ending.
 
 A join needs room: a fade takes its length from both shots, so a shot shorter than twice that gets a plain fade instead of a long one, or a cut.
 

@@ -268,6 +268,7 @@ def assemble_with_software_decode_fallback(
     *,
     fade_frames: int | None = None,
     dip_color: str = "white",
+    straight_fades: frozenset[int] = frozenset(),
 ) -> list[Path]:
     """``assemble_streaming``, run again in software when a clip's hardware decode fails."""
     arguments = locals().copy()
@@ -305,6 +306,7 @@ def assemble_streaming(
     *,
     fade_frames: int | None = None,
     dip_color: str = "white",
+    straight_fades: frozenset[int] = frozenset(),
 ) -> list[Path]:
     """Assemble clips via streaming frame blending (constant memory).
 
@@ -369,6 +371,7 @@ def assemble_streaming(
             probe_cache=probe_cache,
             fade_frames=fade_frames,
             dip_color=dip_color,
+            straight_fades=straight_fades,
         )
 
     try:
@@ -398,6 +401,7 @@ def assemble_streaming(
             probe_cache=probe_cache,
             encoder_name=plan.encoder,
             pipe_format=hdr_pipe_format(plan),
+            straight_fades=straight_fades,
         )
     except StreamingEncoderWriteError:
         with contextlib.suppress(OSError, subprocess.TimeoutExpired, RuntimeError):
@@ -480,6 +484,7 @@ def _encode_clip_sequence(
     probe_cache: ProbeCache | None = None,
     encoder_name: str = "",
     pipe_format: str = "yuv420p10le",
+    straight_fades: frozenset[int] = frozenset(),
 ) -> int:
     """Encode all clips with transitions, tracking frame count for progress."""
     active_iter: Generator[np.ndarray, None, str | None] | None = None
@@ -537,7 +542,9 @@ def _encode_clip_sequence(
 
             if overlap and clip_idx + 1 < len(clips):
                 next_iter = decoder_for(clip_idx + 1)
-                blender.emit_crossfade(active_iter, next_iter, overlap)
+                blender.emit_crossfade(
+                    active_iter, next_iter, overlap, straight=clip_idx in straight_fades
+                )
                 active_iter.close()
                 active_iter = next_iter
                 skip_frames = overlap
@@ -571,6 +578,7 @@ def streaming_assemble_full(
     effective_plan_callback: Callable[[EncodingPlan], None] | None = None,
     captured_at: datetime | None = None,
     dip_color: str = "white",
+    straight_fades: frozenset[int] = frozenset(),
 ) -> Path:
     """Full streaming assembly: plan-bound video encode + audio mix + mux."""
     # Quantize once: a float round trip through seconds can lose another video frame.
@@ -621,6 +629,7 @@ def streaming_assemble_full(
             fade_duration=fade_duration,
             fade_frames=fade_frames,
             dip_color=dip_color,
+            straight_fades=straight_fades,
             encoding_plan=plan,
             ctx=ctx,
             privacy_mode=privacy_mode,

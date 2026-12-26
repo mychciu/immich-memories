@@ -8,6 +8,7 @@ import subprocess
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
+from typing import TypeVar
 
 from immich_memories.processing.assembly_config import AssemblyClip, AssemblySettings
 from immich_memories.processing.encoding_plan import HdrTransfer, intermediate_encoding_plan
@@ -18,6 +19,8 @@ from immich_memories.processing.hardware_encode import apply_hardware_encode
 from immich_memories.processing.hdr_utilities import get_colorspace_filter
 
 logger = logging.getLogger(__name__)
+
+_Read = TypeVar("_Read")
 
 # Read back this far when the ending only holds the last picture, or the file ends early.
 _LAST_PICTURE_SECONDS = 0.5
@@ -103,7 +106,7 @@ class TitleBackgroundRenderer:
         ctx = create_assembly_context(
             self.settings, self.prober, clips, target_w, target_h, announce_mixed_hdr=False
         )
-        return _decoding_in_software_on_failure(
+        return decoding_in_software_on_failure(
             ctx,
             lambda attempt: self._render_first_clip(
                 clips, output_dir, target_w, target_h, fps, hdr_type, seconds, attempt
@@ -189,14 +192,14 @@ class TitleBackgroundRenderer:
         ctx = create_assembly_context(
             self.settings, self.prober, clips, target_w, target_h, announce_mixed_hdr=False
         )
-        return _decoding_in_software_on_failure(
+        return decoding_in_software_on_failure(
             ctx,
             lambda attempt: self._render_last_clip(
                 clips, output_dir, target_w, target_h, fps, hdr_type, seconds, attempt
             ),
         )
 
-    def _decoded_seconds(self, clip: AssemblyClip) -> float:
+    def decoded_seconds(self, clip: AssemblyClip) -> float:
         """How much picture the clip has; its file can end before its nominal duration."""
         from immich_memories.processing.probe_cache import ProbeError
 
@@ -226,7 +229,7 @@ class TitleBackgroundRenderer:
         # The clip plays int((duration - seconds) * fps) frames: the ending's first is the next.
         start = int((clip.duration - seconds) * fps) / fps
         wanted = max(1, round(seconds * fps))
-        latest = max(0.0, self._decoded_seconds(clip) - _LAST_PICTURE_SECONDS)
+        latest = max(0.0, self.decoded_seconds(clip) - _LAST_PICTURE_SECONDS)
         only_last = seconds <= 0 or start > latest
         plan = self.settings.encoding_plan
         output_path = output_dir / f"last_clip_processed.{plan.container}"
@@ -270,9 +273,9 @@ class TitleBackgroundRenderer:
         return None
 
 
-def _decoding_in_software_on_failure(
-    ctx: AssemblyContext, render: Callable[[AssemblyContext], Path | None]
-) -> Path | None:
+def decoding_in_software_on_failure(
+    ctx: AssemblyContext, render: Callable[[AssemblyContext], _Read | None]
+) -> _Read | None:
     """Render with the context's hardware decoding, and again in software if that fails."""
     from immich_memories.processing.streaming_frame_decoder import HardwareDecodeFailed
 

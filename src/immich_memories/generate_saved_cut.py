@@ -13,14 +13,14 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from pathlib import Path
 from time import monotonic
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, cast
 from uuid import uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from immich_memories.api.access_clients import AccessBoundClient
 from immich_memories.api.models import VideoClipInfo
-from immich_memories.config.models.render import TitleStyleMode
+from immich_memories.config.models.render import FadeColor, TitleStyleMode
 from immich_memories.filename_builder import (
     album_film_path,
     build_memory_output_path,
@@ -71,7 +71,7 @@ class CutRenderRequest:
     subtitle: str | None = None
     llm_title: bool | None = None
     transition: str | None = None
-    fade_color: Literal["white", "black"] | None = None
+    fade_color: FadeColor | None = None
     title_style: TitleStyleMode | None = None
     output_resolution: str | None = None
     output_orientation: str | None = None

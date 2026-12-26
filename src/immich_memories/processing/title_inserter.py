@@ -13,13 +13,16 @@ from immich_memories.ending_timing import ending_borrow
 from immich_memories.processing.assembly_config import (
     AssemblyClip,
     AssemblySettings,
+    TitleScreenSettings,
     TransitionType,
 )
 from immich_memories.processing.encoding_plan import intermediate_encoding_plan
 from immich_memories.processing.ffmpeg_prober import FFmpegProber
-from immich_memories.processing.join_policy import describe_joins
+from immich_memories.processing.join_policy import CUT, DIP, describe_joins
 from immich_memories.processing.map_move_timing import map_move_timing_of
+from immich_memories.processing.picture_cards import Backdrops, PictureCards
 from immich_memories.processing.scaling_utilities import aggregate_mood_from_clips
+from immich_memories.processing.soft_look import BLUR
 from immich_memories.processing.title_background_renderer import TitleBackgroundRenderer
 from immich_memories.processing.title_divider_planner import TitleDividerPlanner
 from immich_memories.progress_text import Stage, coded
@@ -37,6 +40,7 @@ _BORROW_SECONDS = 0.5
 # Where each stage of assemble_with_titles starts on its 0-1 progress scale. Each stage
 # reports inside its own band, so the fraction only moves forward (#2694).
 _TITLE_END = 0.35
+_CARDS_PLANNED = 0.3
 _ENDING_START = 0.45
 _ENCODE_START = 0.50
 
@@ -334,6 +338,9 @@ class TitleInserter:
 
         # WHY exactly the borrowed half-second: the title plays the whole
         # pre-render and the clip resumes on the frame after its last.
+        backdrop = None
+        if title_settings.fade_color == BLUR:
+            backdrop = Backdrops(self.background_renderer, canvas).beside(clips[0], last=False)
         content_clip = self.background_renderer.render_first_clip(
             clips,
             title_output_dir,
@@ -353,10 +360,44 @@ class TitleInserter:
             birthday_age=title_settings.birthday_age,
             content_clip_path=content_clip,
             content_continues=title_borrow(clips[0].duration) > 0,
+            backdrop=backdrop,
             frame_progress=_frame_progress,
         )
         logger.info(f"Generated title screen: {title_screen.path}")
         return title_screen, True, content_clip
+
+    def _title_join(self, titles_are_stills: bool) -> str:
+        """How the title opens onto its first clip; either join leaves the film's length alone."""
+        title_settings = self.settings.title_screens
+        blurs = title_settings is not None and title_settings.fade_color == BLUR
+        if blurs and titles_are_stills and self.settings.transition != TransitionType.CUT:
+            return DIP
+        return CUT
+
+    def _with_cards(
+        self,
+        clips: list[AssemblyClip],
+        generator: Any,
+        title_settings: TitleScreenSettings,
+        canvas: tuple[int, int, int, str | None],
+        progress: Callable[[float, str], None],
+        is_trip: bool,
+    ) -> list[AssemblyClip]:
+        """The clips with their month, year or place cards between them."""
+        if title_settings.fade_color != BLUR:
+            planner = TitleDividerPlanner(generator, title_settings)
+            return planner.select_divider_strategy(clips, progress, is_trip)
+        cards = PictureCards(generator, Backdrops(self.background_renderer, canvas))
+        planner = TitleDividerPlanner(cards, title_settings)
+
+        # Planning draws the cards that show a map; the rest are drawn once all have their place.
+        def planning(share: float, message: str) -> None:
+            progress(share * _CARDS_PLANNED, message)
+
+        def drawing(share: float, message: str) -> None:
+            progress(_CARDS_PLANNED + share * (1 - _CARDS_PLANNED), message)
+
+        return cards.drawn(planner.select_divider_strategy(clips, planning, is_trip), drawing)
 
     def assemble_with_titles(
         self,
@@ -445,7 +486,9 @@ class TitleInserter:
                 is_title_screen=True,
                 # WHY: the title deblurs into its clip, so the deblur IS the
                 # transition; a trip map fades into the film like any card.
-                outgoing_transition="cut" if use_content_bg else None,
+                outgoing_transition=(
+                    self._title_join(generator.titles_are_stills) if use_content_bg else None
+                ),
             )
         ]
 
@@ -466,9 +509,16 @@ class TitleInserter:
             if progress_callback:
                 progress_callback(_TITLE_END + (_ENDING_START - _TITLE_END) * share, message)
 
-        divider_planner = TitleDividerPlanner(generator, title_settings)
-        content_clips = divider_planner.select_divider_strategy(clips, _divider_progress, is_trip)
-        final_clips.extend(content_clips)
+        final_clips.extend(
+            self._with_cards(
+                clips,
+                generator,
+                title_settings,
+                (target_w, target_h, detected_fps, hdr_type),
+                _divider_progress,
+                is_trip,
+            )
+        )
         _t_dividers_done = _time.monotonic()
 
         # 4. Ending screen: content-backed even for trips

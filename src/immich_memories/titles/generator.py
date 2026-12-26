@@ -8,21 +8,23 @@ TripService).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 
 from immich_memories.ending_timing import ENDING_SECONDS
 from immich_memories.processing.encoding_plan import EncodingPlan
 from immich_memories.processing.map_move_timing import MapMoveTiming
+from immich_memories.processing.soft_look import BLUR
 
 if TYPE_CHECKING:
     pass
 
+from .cpu_video import create_title_video as create_cpu_title_video
 from .encoding import (  # noqa: F401
     ORIENTATION_RESOLUTIONS,
     get_resolution_for_orientation,
@@ -99,6 +101,11 @@ class TitleScreenConfig:
         return self.encoding_plan.hdr
 
     @property
+    def over_pictures(self) -> bool:
+        """Whether the film goes in and out of its cards through its pictures, not a colour."""
+        return self.fade_color == BLUR
+
+    @property
     def output_suffix(self) -> str:
         """Container suffix required for concat-compatible title clips."""
         return f".{self.encoding_plan.container}"
@@ -118,6 +125,17 @@ class GeneratedScreen:
     path: Path
     duration: float
     screen_type: str  # "title", "month_divider", "ending"
+
+
+@dataclass(frozen=True)
+class CardWords:
+    """What a month, year or place card says and how its words look, whatever is behind them."""
+
+    title: str
+    subtitle: str | None
+    style: TitleStyle
+    stem: str
+    screen_type: str
 
 
 class TitleScreenGenerator:
@@ -174,6 +192,11 @@ class TitleScreenGenerator:
             self.style = get_random_style()
             logger.info(f"Using default random style: {self.style.name}")
 
+    @property
+    def titles_are_stills(self) -> bool:
+        """Whether a title over a clip stays blurred: only the GPU plays it into focus."""
+        return not self._rendering.use_gpu
+
     def generate_title_screen(
         self,
         *,
@@ -186,12 +209,14 @@ class TitleScreenGenerator:
         selection_type: SelectionType | None = None,
         content_clip_path: Path | None = None,
         content_continues: bool = True,
+        backdrop: np.ndarray | None = None,
         frame_progress: Callable[[int, int], None] | None = None,
     ) -> GeneratedScreen:
         """Generate the opening title screen.
 
         `content_continues` says the first clip resumes after the content
-        clip's last frame (the title borrowed it) rather than replaying it.
+        clip's last frame (the title borrowed it) rather than replaying it. `backdrop` is the blur of
+        that picture, for a machine that shows it as a still.
         """
         if selection_type is None:
             selection_type = infer_selection_type(
@@ -253,9 +278,10 @@ class TitleScreenGenerator:
             duration=self.config.title_duration,
             fps=self.config.fps,
             animated_background=self.config.animated_background,
-            fade_from_white=True,
+            fade_from_white=not self.config.over_pictures,
             content_clip_path=clip_for_bg,
             content_continues=content_continues,
+            backdrop=backdrop,
             frame_progress=frame_progress,
         )
 
@@ -319,6 +345,75 @@ class TitleScreenGenerator:
         logger.debug(f"  Animated background: {self.config.animated_background}")
         logger.debug("=" * 60)
 
+    def _card_style(self, kind: str, weight: Literal["light", "medium"], preset: str) -> TitleStyle:
+        return TitleStyle(
+            name=f"{self.style.name}_{kind}",
+            font_family=self.style.font_family,
+            font_weight=weight,
+            title_size_ratio=0.10,
+            text_color=self.style.text_color,
+            background_type=self.style.background_type,
+            background_colors=self.style.background_colors,
+            animation_preset=preset,
+            use_line_accent=False,
+        )
+
+    def month_words(
+        self, month: int, year: int | None = None, is_birthday_month: bool = False
+    ) -> CardWords:
+        """What a month card says, with its balloons in the month of the birthday."""
+        month_text = generate_month_divider_text(month, year=year, locale=self.config.locale)
+        if is_birthday_month:
+            logger.info(f"Adding birthday celebration to month divider: {month_text}")
+        return CardWords(
+            month_text,
+            "\U0001f382 \U0001f388 \U0001f389" if is_birthday_month else None,
+            self._card_style(
+                "divider", "medium", "bounce_in" if is_birthday_month else "slow_fade"
+            ),
+            f"month_divider_{month:02d}",
+            "month_divider",
+        )
+
+    def year_words(self, year: int) -> CardWords:
+        """What a year card says."""
+        style = self._card_style("year_divider", "light", "slow_fade")
+        return CardWords(str(year), None, style, f"year_divider_{year}", "year_divider")
+
+    def location_words(self, location_name: str) -> CardWords:
+        """What a place card says."""
+        style = self._card_style("location", "medium", "slow_fade")
+        return CardWords(
+            location_name, None, style, location_card_stem(location_name), "location_card"
+        )
+
+    def generate_picture_card(
+        self, words: CardWords, pictures: Sequence[np.ndarray]
+    ) -> GeneratedScreen:
+        """A card over one or two blurred pictures in the film's transfer, the first of which
+        turns into the second.
+
+        Drawn the same way on every machine: one still, one dissolve and one layer of words.
+        """
+        width, height = self.config.output_resolution
+        plan = self.config.encoding_plan
+        path = create_cpu_title_video(
+            title=words.title,
+            subtitle=words.subtitle,
+            style=replace(words.style, text_color="#FFFFFF"),
+            output_path=self.output_dir / f"{words.stem}{self.config.output_suffix}",
+            width=width,
+            height=height,
+            duration=self.config.month_divider_duration,
+            fps=self.config.fps,
+            background_image=pictures[0],
+            background_after=pictures[1] if len(pictures) > 1 else None,
+            over_pictures=True,
+            encoding_plan=plan,
+            frame_transfer=plan.target_transfer,
+        )
+        return GeneratedScreen(path, self.config.month_divider_duration, words.screen_type)
+
     def generate_month_divider(
         self,
         month: int,
@@ -326,38 +421,14 @@ class TitleScreenGenerator:
         is_birthday_month: bool = False,
     ) -> GeneratedScreen:
         """Generate a month divider screen."""
-        month_text = generate_month_divider_text(
-            month,
-            year=year,
-            locale=self.config.locale,
-        )
-
-        subtitle = None
-        animation_preset = "slow_fade"
-        if is_birthday_month:
-            subtitle = "\U0001f382 \U0001f388 \U0001f389"
-            animation_preset = "bounce_in"
-            logger.info(f"Adding birthday celebration to month divider: {month_text}")
-
-        divider_style = TitleStyle(
-            name=f"{self.style.name}_divider",
-            font_family=self.style.font_family,
-            font_weight="medium",
-            title_size_ratio=0.10,
-            text_color=self.style.text_color,
-            background_type=self.style.background_type,
-            background_colors=self.style.background_colors,
-            animation_preset=animation_preset,
-            use_line_accent=False,
-        )
-
-        output_path = self.output_dir / (f"month_divider_{month:02d}{self.config.output_suffix}")
+        words = self.month_words(month, year, is_birthday_month)
+        output_path = self.output_dir / f"{words.stem}{self.config.output_suffix}"
         width, height = self.config.output_resolution
 
         self._rendering.create_title_video(
-            title=month_text,
-            subtitle=subtitle,
-            style=divider_style,
+            title=words.title,
+            subtitle=words.subtitle,
+            style=words.style,
             output_path=output_path,
             width=width,
             height=height,
@@ -367,7 +438,7 @@ class TitleScreenGenerator:
             is_birthday=is_birthday_month,
         )
 
-        logger.info(f"Generated month divider: {month_text}")
+        logger.info(f"Generated month divider: {words.title}")
 
         return GeneratedScreen(
             path=output_path,
@@ -380,27 +451,14 @@ class TitleScreenGenerator:
         year: int,
     ) -> GeneratedScreen:
         """Generate a year divider screen."""
-        year_text = str(year)
-
-        divider_style = TitleStyle(
-            name=f"{self.style.name}_year_divider",
-            font_family=self.style.font_family,
-            font_weight="light",
-            title_size_ratio=0.10,
-            text_color=self.style.text_color,
-            background_type=self.style.background_type,
-            background_colors=self.style.background_colors,
-            animation_preset="slow_fade",
-            use_line_accent=False,
-        )
-
-        output_path = self.output_dir / f"year_divider_{year}{self.config.output_suffix}"
+        words = self.year_words(year)
+        output_path = self.output_dir / f"{words.stem}{self.config.output_suffix}"
         width, height = self.config.output_resolution
 
         self._rendering.create_title_video(
-            title=year_text,
+            title=words.title,
             subtitle=None,
-            style=divider_style,
+            style=words.style,
             output_path=output_path,
             width=width,
             height=height,
@@ -409,7 +467,7 @@ class TitleScreenGenerator:
             animated_background=self.config.animated_background,
         )
 
-        logger.info(f"Generated year divider: {year_text}")
+        logger.info(f"Generated year divider: {words.title}")
 
         return GeneratedScreen(
             path=output_path,
@@ -431,7 +489,7 @@ class TitleScreenGenerator:
         output_path = self.output_dir / f"ending_screen{self.config.output_suffix}"
         width, height = self.config.output_resolution
 
-        if content_clip_path and not self._rendering.use_gpu:
+        if content_clip_path and (self.config.over_pictures or not self._rendering.use_gpu):
             self._ending.create_from_clip(
                 clip_path=content_clip_path,
                 output_path=output_path,
@@ -529,33 +587,20 @@ class TitleScreenGenerator:
         card_img = render_location_card(location_name, width, height, lat=lat, lon=lon)
         bg_array = np.array(card_img, dtype=np.float32) / 255.0
 
-        divider_style = TitleStyle(
-            name=f"{self.style.name}_location",
-            font_family=self.style.font_family,
-            font_weight="medium",
-            title_size_ratio=0.10,
-            text_color=self.style.text_color,
-            background_type=self.style.background_type,
-            background_colors=self.style.background_colors,
-            animation_preset="slow_fade",
-            use_line_accent=False,
-        )
-
-        output_path = (
-            self.output_dir / f"{location_card_stem(location_name)}{self.config.output_suffix}"
-        )
+        words = self.location_words(location_name)
+        output_path = self.output_dir / f"{words.stem}{self.config.output_suffix}"
 
         self._rendering.create_title_video(
-            title=location_name,
+            title=words.title,
             subtitle=None,
-            style=divider_style,
+            style=words.style,
             output_path=output_path,
             width=width,
             height=height,
             duration=self.config.month_divider_duration,
             fps=self.config.fps,
             animated_background=self.config.animated_background,
-            fade_from_white=True,
+            fade_from_white=not self.config.over_pictures,
             background_image=bg_array,
         )
 

@@ -23,13 +23,16 @@ camera roll:
   map tiles on, each card flies from the town the last card named to the new one, then holds on its name.
   See [Map moves](#map-moves).
 - **Ending**: 2.5 seconds, no text and no map in any film type or style. The last picture softens
-  into its blur and goes to `title_screens.fade_color` (`white` by default, or `black`) in one move. It plays on
+  into its blur until the last frame, or goes to white or black when `title_screens.fade_color` says so. It plays on
   for its last second meanwhile, so a video keeps moving and its sound runs to its end. Every film
   keeps its ending; a short film squeezes it to 2 s rather than dropping it.
 
 Under the default `smart` transition, a divider, a location card or a map move is entered and left
-with a dip to the same `fade_color`: the clip before it fades to the colour over the transition
-length, the card fades up from it, and the reverse on the way out. A card going into a shared
+with a dip through the same `fade_color`. With `blur`, the default, the clip before it goes out of
+focus over the transition length, the card's words come up on that blur, the blur turns into the next
+shot's, and that shot comes into focus. With `white` or `black` both fade to the colour and back.
+`blur` needs [effects](config-reference.md#effects) on and a cut made with 1.4 or later; without
+them, and on a render worker, it plays as `white`. A card going into a shared
 slot (shots side by side) fades into it instead, since the slot opens on its own colour wash. A
 dip overlaps nothing, so it
 leaves the film's length alone; a fade overlaps its two clips by its length. Between two clips,
