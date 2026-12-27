@@ -29,7 +29,7 @@ from immich_memories.processing.gpu_frame_graph import (
     gpu_frame_graph_for_path,
     hardware_decode_for,
 )
-from immich_memories.processing.gpu_transfer import transfer_conversion
+from immich_memories.processing.gpu_transfer import gpu_device_args, transfer_conversion
 from immich_memories.processing.hdr_utilities import (
     detect_color_primaries,
     detect_hdr_type,
@@ -431,6 +431,7 @@ class FrameDecoder:
             filter_threads,
             "-threads",
             str(threads),
+            *gpu_device_args(self._hdr_conversion),
             *seek_args,
             *self._hwaccel_args(),
             "-i",

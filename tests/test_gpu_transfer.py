@@ -79,6 +79,28 @@ def test_the_tone_map_stays_on_zscale_when_the_probe_did_not_match(gpu_transfer_
     assert "libplacebo" not in graph
 
 
+def test_opencl_tone_maps_where_only_it_matched(gpu_transfer_probe, monkeypatch):
+    gpu_transfer_probe(False)
+    # WHY: replaces the FFmpeg run that compares one frame of each chain.
+    monkeypatch.setattr(gpu_transfer, "opencl_tone_map_works", lambda: True)
+
+    decoder = _decoder("sdr", "hlg")
+    command = decoder._command()
+
+    assert "tonemap_opencl=tonemap=hable" in decoder._build_vf()
+    assert ":peak=203:" in decoder._build_vf()
+    assert "zscale" not in decoder._build_vf()
+    assert command.index("-filter_hw_device") < command.index("-i")
+    # The filter only maps HDR to SDR; the other way stays with zscale.
+    assert "opencl" not in _decoder("hlg", None, primaries="bt709")._build_vf()
+
+
+def test_a_decoder_without_an_opencl_filter_names_no_device(gpu_transfer_probe):
+    gpu_transfer_probe(False)
+
+    assert "-init_hw_device" not in _decoder("sdr", "hlg")._command()
+
+
 def test_an_sdr_clip_reaches_an_hlg_film_through_the_gpu_in_the_pipes_layout(gpu_transfer_probe):
     gpu_transfer_probe(True)
 

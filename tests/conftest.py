@@ -486,6 +486,9 @@ def video_stages_on_the_cpu(monkeypatch) -> None:
     # WHY: a host whose FFmpeg runs libplacebo on a GPU must not change the graphs tests read;
     # tests of the GPU conversions set the probe's answer themselves.
     monkeypatch.setattr("immich_memories.processing.gpu_transfer.gpu_transfer_works", lambda: False)
+    monkeypatch.setattr(
+        "immich_memories.processing.gpu_transfer.opencl_tone_map_works", lambda: False
+    )
     # WHY: likewise for photo moves, whose GPU path starts the kernel library's device.
     monkeypatch.setattr("immich_memories.photos.gpu_moves.gpu_cutter", lambda _layers: None)
 
