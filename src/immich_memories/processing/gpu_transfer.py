@@ -289,6 +289,11 @@ _MAX_MEAN_DIFFERENCE = 1.0
 _MAX_DIFFERENCE = 8
 
 
+# Dark blue to warm white, the whole tonal range without a hard colour edge. The colours are
+# named because `gradients` otherwise draws them at random, whatever its seed.
+_PROBE_PICTURE = "gradients=size=256x144:rate=1:seed=7:c0=0x102040:c1=0xf0d0a0"
+
+
 def _probe_case(conversion: TransferConversion, source: str, cpu_chain: str) -> bool:
     shader = _shader_file(conversion)
     if shader is None:
@@ -308,7 +313,7 @@ def _chain_matches(
     )
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", *gpu_device_args(gpu_chain),
-        "-f", "lavfi", "-i", "gradients=size=256x144:rate=1:seed=7",
+        "-f", "lavfi", "-i", _PROBE_PICTURE,
         "-filter_complex", graph, "-frames:v", "1", "-f", "rawvideo", "-",
     ]  # fmt: skip
     try:
