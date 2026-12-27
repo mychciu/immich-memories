@@ -255,7 +255,7 @@ class HardwareAccelConfig(BaseModel):
     # Naming one probes that one only while it encodes. One that can't falls back to
     # the first other backend that can (software only when none does), warns once,
     # and the run record names the backend the film used, never the pin.
-    backend: Literal["auto", "none", "nvidia", "apple", "vaapi", "qsv"] = Field(
+    backend: Literal["auto", "none", "nvidia", "apple", "vaapi", "qsv", "rkmpp"] = Field(
         default="auto", description="Which encode backend the render probes"
     )
 
