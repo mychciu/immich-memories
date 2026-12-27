@@ -28,6 +28,9 @@ RUN dpkg-deb -x /tmp/mali.deb /tmp/mali \
     && ldconfig \
     && ! ldd /usr/local/lib/libMaliOpenCL.so.1 | grep 'not found'
 
+# Without this the driver prints its version on stdout, where FFmpeg hands the app raw frames.
+ENV MALI_VERSION_INFO=0
+
 # What the script changes in FFmpeg, and why, is at its top. RK3588 only.
 COPY docker/patch_rkmpp_ffmpeg.py /tmp/patch_rkmpp_ffmpeg.py
 RUN python /tmp/patch_rkmpp_ffmpeg.py /usr/local/bin \

@@ -173,6 +173,24 @@ def test_the_probe_only_passes_a_gpu_picture_within_a_code_value(monkeypatch, of
     assert gpu_transfer._probe_case(conversion, "null", "null") is matched
 
 
+def test_the_probe_compares_the_same_picture_every_time(monkeypatch):
+    commands = []
+
+    def ffmpeg(command, **_kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 1, stdout=b"", stderr=b"")
+
+    # WHY: only the command matters here; FFmpeg's `gradients` draws its own colours at
+    # random when none are named, whatever its seed, so a sound GPU failed now and then.
+    monkeypatch.setattr(gpu_transfer.subprocess, "run", ffmpeg)
+
+    gpu_transfer._probe_case(TransferConversion("hlg", "sdr"), "null", "null")
+
+    source = commands[0][commands[0].index("-i") + 1]
+    assert ":c0=0x" in source
+    assert ":c1=0x" in source
+
+
 def test_the_probe_fails_where_ffmpeg_cannot_run_libplacebo(monkeypatch):
     def ffmpeg(command, **_kwargs):
         return subprocess.CompletedProcess(command, 1, stdout=b"", stderr=b"No such filter")
