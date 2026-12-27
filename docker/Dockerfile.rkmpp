@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+# Local ARM64 build for Rockchip boards (RK3588): the released 1.1.2 image, plus an
+# FFmpeg 7.1 (the release line the app is checked on) that has h264_rkmpp, plus this branch's rkmpp backend. Not an upstream image.
+FROM ghcr.io/sam-dumont/immich-memories:1.1.2
+
+USER root
+
+ADD --checksum=sha256:77e4b5d044ab73e1f26c9aadaa5d6014d1782500bf2c29afb3ab81f5bea98b1f \
+    https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v7.1.4-3/jellyfin-ffmpeg_7.1.4-3_portable_linuxarm64-gpl.tar.xz \
+    /tmp/ffmpeg.tar.xz
+
+# /usr/local/bin comes before /usr/bin, so Debian's FFmpeg stays but is not used.
+RUN mkdir /tmp/ffmpeg \
+    && python -m tarfile -e /tmp/ffmpeg.tar.xz /tmp/ffmpeg \
+    && install -m 0755 /tmp/ffmpeg/ffmpeg /tmp/ffmpeg/ffprobe /usr/local/bin/ \
+    && rm -rf /tmp/ffmpeg /tmp/ffmpeg.tar.xz \
+    && ffmpeg -hide_banner -encoders | grep -q h264_rkmpp
+
+COPY src/immich_memories/ /tmp/src/
+
+# Only the files this backend touches, and only over the version they were written for.
+RUN python -c "from importlib.metadata import version; v = version('immich-memories'); assert v == '1.1.2', v" \
+    && site="$(python -c 'import immich_memories, os; print(os.path.dirname(immich_memories.__file__))')" \
+    && for f in \
+         config/models/resources.py \
+         processing/clips.py \
+         processing/encoding_plan.py \
+         processing/hardware.py \
+         processing/hardware_detection.py \
+         processing/rate_control.py \
+         web/setting_inputs.py; \
+       do install -m 0644 "/tmp/src/$f" "$site/$f" || exit 1; done \
+    && rm -rf /tmp/src \
+    && python -c "from immich_memories.processing.hardware import HWAccelBackend; HWAccelBackend.RKMPP"
+
+USER immich
