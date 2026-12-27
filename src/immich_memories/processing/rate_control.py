@@ -122,6 +122,9 @@ def quality_args(encoder: str, crf: int) -> list[str]:
         return ["-rc_mode", "CQP", "-qp", str(_calibrated("vaapi", crf))]
     if encoder.endswith("_qsv"):
         return ["-global_quality", str(_calibrated(_DERIVED_FROM_VAAPI, crf))]
+    if encoder.endswith("_rkmpp"):
+        # Not measured yet: VAAPI's anchors stand in until rkmpp has its own sweep.
+        return ["-rc_mode", "CQP", "-qp_init", str(_calibrated("vaapi", crf))]
     if encoder.endswith("_nvenc"):
         family = "hevc_nvenc" if encoder == "hevc_nvenc" else "nvenc"
         return ["-rc", "constqp", "-qp", str(_calibrated(family, crf))]

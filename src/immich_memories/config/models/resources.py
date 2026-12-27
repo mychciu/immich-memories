@@ -255,7 +255,7 @@ class HardwareAccelConfig(BaseModel):
     # Naming one probes that one only, which is how a measurement says which chip
     # it ran on: a host where the named backend cannot encode falls to software
     # and says so, instead of publishing another chip's numbers under its name.
-    backend: Literal["auto", "none", "nvidia", "apple", "vaapi", "qsv"] = Field(
+    backend: Literal["auto", "none", "nvidia", "apple", "vaapi", "qsv", "rkmpp"] = Field(
         default="auto", description="Which encode backend the render probes"
     )
 
