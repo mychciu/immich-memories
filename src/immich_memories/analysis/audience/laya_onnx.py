@@ -75,6 +75,15 @@ class LayaTokens:
         return ids, [m for m in markers if m < self.max_len]
 
 
+def _batch_size_for(providers: Sequence[str]) -> int:
+    """How many captions go through the graph together.
+
+    A batch pays off on a card. On a CPU it took the same time per caption as one at a
+    time and held about 600 MB more, which a small shared machine does not have.
+    """
+    return 1 if providers[0] == "CPUExecutionProvider" else 16
+
+
 class OnnxLayaScorer:
     """Laya's option probabilities from the exported graph, on CUDA where it is present."""
 
@@ -82,7 +91,9 @@ class OnnxLayaScorer:
     # path the scorer had when those answers were banked, kept so moving the code re-asks nothing.
     cache_backend = "immich_memories.analysis.audience.laya_onnx.OnnxLayaScorer"
 
-    def __init__(self, checkpoint: Path, *, provider: str = "auto", batch_size: int = 16) -> None:
+    def __init__(
+        self, checkpoint: Path, *, provider: str = "auto", batch_size: int | None = None
+    ) -> None:
         self._checkpoint = checkpoint
         self._provider = provider
         self._batch_size = batch_size
@@ -118,8 +129,9 @@ class OnnxLayaScorer:
         out: list[list[float]] = [[] for _ in items]
         # Shortest first, so a batch pads to its neighbours rather than to the longest caption.
         order = sorted(range(len(items)), key=lambda i: len(items[i][0]))
-        for start in range(0, len(order), self._batch_size):
-            chunk = order[start : start + self._batch_size]
+        batch_size = self._batch_size or _batch_size_for(session.get_providers())
+        for start in range(0, len(order), batch_size):
+            chunk = order[start : start + batch_size]
             feed = _batch([items[i] for i in chunk], tokens.pad_id, question)
             logits = session.run(["logits"], feed)[0]
             for row, i in enumerate(chunk):
