@@ -87,6 +87,35 @@ def test_onnx_preserves_input_order_across_length_sorted_batches(monkeypatch, ch
     assert np.sum(scores, axis=1) == pytest.approx([1, 1, 1])
 
 
+@pytest.mark.parametrize(
+    ("providers", "rows"),
+    [(["CPUExecutionProvider"], [1, 1, 1]), (["CUDAExecutionProvider"], [3])],
+)
+def test_a_cpu_reads_one_caption_at_a_time(monkeypatch, checkpoint, providers, rows):
+    from immich_memories.analysis.audience import laya_onnx
+
+    seen = []
+
+    class Session:
+        # WHY: substitutes the 1.7 GB model; only how many captions it is handed matters.
+        def get_providers(self):
+            return providers
+
+        def run(self, _names, feed):
+            seen.append(len(feed["input_ids"]))
+            return [np.zeros((len(feed["input_ids"]), 10), dtype=np.float32)]
+
+    monkeypatch.setattr(
+        laya_onnx, "_opened", lambda path, _provider: (Session(), laya_onnx.LayaTokens(path))
+    )
+
+    laya_onnx.OnnxLayaScorer(checkpoint).probabilities(
+        ["bath", "picnic", "bath picnic"], AUDIENCE_QUESTION
+    )
+
+    assert seen == rows
+
+
 def test_an_empty_caption_batch_does_not_load_a_checkpoint(tmp_path):
     from immich_memories.analysis.audience.laya_onnx import OnnxLayaScorer
 
@@ -167,6 +196,9 @@ def test_released_sessions_drop_and_reload_same_probabilities(monkeypatch, check
         # WHY: the ONNX native session boundary; tokenizer and scoring remain real.
         def __init__(self, *args, **kwargs):
             pass
+
+        def get_providers(self):
+            return ["CPUExecutionProvider"]
 
         def run(self, names, feed):
             return [np.ones((len(feed["input_ids"]), 10), dtype=np.float32)]

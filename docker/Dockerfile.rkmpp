@@ -45,6 +45,7 @@ COPY src/immich_memories/ /tmp/src/
 RUN python -c "from importlib.metadata import version; v = version('immich-memories'); assert v == '1.1.2', v" \
     && site="$(python -c 'import immich_memories, os; print(os.path.dirname(immich_memories.__file__))')" \
     && for f in \
+         analysis/audience/laya_onnx.py \
          config/models/resources.py \
          processing/clips.py \
          processing/encoding_plan.py \
