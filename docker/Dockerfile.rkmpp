@@ -46,7 +46,10 @@ RUN python -c "from importlib.metadata import version; v = version('immich-memor
     && site="$(python -c 'import immich_memories, os; print(os.path.dirname(immich_memories.__file__))')" \
     && for f in \
          analysis/audience/laya_onnx.py \
+         analysis/audience/laya_reader.py \
+         analysis/llm/query.py \
          config/models/resources.py \
+         local_inference.py \
          processing/clips.py \
          processing/encoding_plan.py \
          processing/gpu_transfer.py \

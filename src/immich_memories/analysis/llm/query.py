@@ -353,9 +353,10 @@ async def _dispatch(
     require_complete: bool = False,
     response_format: Mapping[str, Any] | None = None,
 ) -> str:
-    if llm_config.runs_locally:
-        from immich_memories.local_inference import local_models
+    from immich_memories.local_inference import local_models, make_room_for_reader
 
+    make_room_for_reader(llm_config)
+    if llm_config.runs_locally:
         async with local_models.reader(llm_config) as endpoint:
             return await _query_openai(
                 prompt,

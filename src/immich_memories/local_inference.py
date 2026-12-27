@@ -23,11 +23,14 @@ from typing import TypeVar
 
 import httpx
 
+from immich_memories.analysis.llm.providers import is_local_endpoint
 from immich_memories.cache.file_facts import remembered_fact
 from immich_memories.config.models.llm import DEFAULT_LOCAL_MODEL, LLMConfig
 from immich_memories.operations.bounded_process import stop_process_group
+from immich_memories.processing.memory_budget import memory_budget
 
 _Result = TypeVar("_Result")
+_ROOM_FOR_BOTH_BYTES = 12 * 1024**3
 
 
 async def finish_model_work(work: Awaitable[_Result]) -> _Result:
@@ -47,6 +50,21 @@ async def finish_model_work(work: Awaitable[_Result]) -> _Result:
             task.exception()  # Retrieve a failure without replacing the caller's cancellation.
         raise asyncio.CancelledError
     return task.result()
+
+
+def make_room_for_reader(config: LLMConfig) -> None:
+    """Drop Laya's weights before a reader on a small machine answers.
+
+    Laya holds about 1.6 GB on a CPU and a small reader about 3 GB. Below 12 GB of memory
+    the two don't fit together beside everything else the machine runs, and loading Laya
+    again takes seconds. A hosted reader needs no room here.
+    """
+    laya = sys.modules.get("immich_memories.analysis.audience.laya_reader")
+    if laya is None or not is_local_endpoint(config):
+        return
+    budget = memory_budget()
+    if budget is not None and budget.size < _ROOM_FOR_BOTH_BYTES:
+        laya.unload_readers()
 
 
 def local_reader_paths(config: LLMConfig) -> list[Path]:
