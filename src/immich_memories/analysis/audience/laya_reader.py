@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import sys
 import tarfile
 import threading
 from collections.abc import Mapping, Sequence
@@ -253,6 +254,16 @@ def laya_reader_for(editorial_config) -> LayaReader | None:
 
 _READERS: dict[tuple[Any, ...], LayaReader] = {}
 _READERS_LOCK = threading.Lock()
+
+
+def unload_readers() -> None:
+    """Let the weights go in the middle of an edit; the next audience check loads them again."""
+    with _READERS_LOCK:
+        readers = list(_READERS.values())
+    for reader in readers:
+        reader.close()
+    if onnx := sys.modules.get("immich_memories.analysis.audience.laya_onnx"):
+        onnx.release_sessions()
 
 
 def _file_signature(checkpoint: Path) -> tuple[tuple[str, int, int], ...]:

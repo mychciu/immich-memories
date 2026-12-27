@@ -9,6 +9,7 @@ ONNX Runtime are needed at run time: no torch, no MLX.
 
 from __future__ import annotations
 
+import ctypes
 import json
 import threading
 from collections.abc import Mapping, Sequence
@@ -174,6 +175,18 @@ def release_sessions() -> None:
     """Let every open Laya session go, before the render needs the memory or the card."""
     with _OPEN_LOCK:
         _OPENED.clear()
+    _return_freed_memory()
+
+
+def _return_freed_memory() -> None:
+    """Hand the freed weights back to the system.
+
+    glibc can keep them for the process: the second time a session was opened and closed,
+    1.5 GB of its 1.6 GB stayed resident until this call.
+    """
+    trim = getattr(ctypes.CDLL(None), "malloc_trim", None)
+    if trim is not None:
+        trim(0)
 
 
 def _batch(
