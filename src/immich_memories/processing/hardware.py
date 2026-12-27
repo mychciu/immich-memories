@@ -338,6 +338,11 @@ def _decode_hwaccel_args(
     if capabilities.backend == HWAccelBackend.QSV:
         return ["-hwaccel", "qsv"]
 
+    if capabilities.backend == HWAccelBackend.RKMPP and (
+        capabilities.supports_h265_decode if codec == "h265" else capabilities.supports_h264_decode
+    ):
+        return ["-hwaccel", "rkmpp"]
+
     return []
 
 

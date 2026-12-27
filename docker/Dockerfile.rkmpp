@@ -16,6 +16,28 @@ RUN mkdir /tmp/ffmpeg \
     && rm -rf /tmp/ffmpeg /tmp/ffmpeg.tar.xz \
     && ffmpeg -hide_banner -encoders | grep -q h264_rkmpp
 
+# The decoder reads the chip's name from /proc/device-tree/compatible, which Docker
+# hides. Point it at a file here, by a path of the same length, instead of asking for
+# `systempaths=unconfined`. This image is for the RK3588 only.
+RUN <<'EOF'
+set -e
+mkdir /etc/rockchip-soc
+printf 'rockchip,rk3588\0' > /etc/rockchip-soc/compatible
+python - <<'PYTHON'
+from pathlib import Path
+
+hidden = b"/proc/device-tree/compatible\0"
+ours = b"/etc/rockchip-soc/compatible\0"
+assert len(hidden) == len(ours)
+for name in ("ffmpeg", "ffprobe"):
+    program = Path("/usr/local/bin", name)
+    data = program.read_bytes()
+    assert data.count(hidden) == 1, name
+    program.write_bytes(data.replace(hidden, ours))
+PYTHON
+ffmpeg -hide_banner -version > /dev/null
+EOF
+
 COPY src/immich_memories/ /tmp/src/
 
 # Only the files this backend touches, and only over the version they were written for.
