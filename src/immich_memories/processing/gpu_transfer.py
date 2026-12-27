@@ -243,8 +243,12 @@ def _shader_file(conversion: TransferConversion) -> Path | None:
 
 def gpu_conversion_filter(conversion: TransferConversion, output_format: str) -> str:
     """The GPU chain for ``conversion``, or "" to keep zscale."""
-    if not conversion.supported or not gpu_transfer_works():
+    if not conversion.supported:
         return ""
+    if not gpu_transfer_works():
+        if conversion.target != "sdr" or not opencl_tone_map_works():
+            return ""
+        return "," + opencl_tone_map(conversion, output_format)
     path = _shader_file(conversion)
     return "" if path is None else "," + conversion.filter_chain(path, output_format)
 
@@ -286,17 +290,24 @@ _MAX_DIFFERENCE = 8
 
 
 def _probe_case(conversion: TransferConversion, source: str, cpu_chain: str) -> bool:
-    ten_bit = conversion.target != "sdr"
-    planar = "yuv420p10le" if ten_bit else "yuv420p"
     shader = _shader_file(conversion)
     if shader is None:
         return False
+    planar = "yuv420p10le" if conversion.target != "sdr" else "yuv420p"
+    return _chain_matches(conversion, source, cpu_chain, conversion.filter_chain(shader, planar))
+
+
+def _chain_matches(
+    conversion: TransferConversion, source: str, cpu_chain: str, gpu_chain: str
+) -> bool:
+    ten_bit = conversion.target != "sdr"
+    planar = "yuv420p10le" if ten_bit else "yuv420p"
     graph = (
         f"[0:v]{source},split[cpu][gpu];[cpu]{cpu_chain},format={planar}[a];"
-        f"[gpu]{conversion.filter_chain(shader, planar)}[b];[a][b]vstack,format={planar}"
+        f"[gpu]{gpu_chain}[b];[a][b]vstack,format={planar}"
     )
     command = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", *gpu_device_args(gpu_chain),
         "-f", "lavfi", "-i", "gradients=size=256x144:rate=1:seed=7",
         "-filter_complex", graph, "-frames:v", "1", "-f", "rawvideo", "-",
     ]  # fmt: skip
@@ -341,6 +352,58 @@ def _probe_case(conversion: TransferConversion, source: str, cpu_chain: str) -> 
             worst,
         )
     return matched
+
+
+_SOURCE_TRANSFERS = {"hlg": "arib-std-b67", "pq": "smpte2084"}
+
+
+def opencl_tone_map(conversion: TransferConversion, output_format: str) -> str:
+    """HDR to SDR by `tonemap_opencl`, software frames in and out.
+
+    Only an FFmpeg whose filter was corrected to zscale's maths passes
+    `opencl_tone_map_works`; `docker/Dockerfile.rkmpp` builds one for Mali GPUs.
+    """
+    # That filter counts the peak in units of 10 nits against a 203-nit white.
+    peak = conversion.peak * _HDR_WHITE / 10.0
+    return (
+        "setparams=range=tv:colorspace=bt2020nc:color_primaries=bt2020"
+        f":color_trc={_SOURCE_TRANSFERS[conversion.source]},format=p010,hwupload,"
+        f"tonemap_opencl=tonemap=hable:tonemap_mode=max:desat=0:peak={peak:g}:tradeoff=0"
+        ":apply_dovi=0:t=bt709:m=bt709:p=bt709:r=tv:format=nv12,"
+        f"hwdownload,format=nv12,format={output_format}"
+    )
+
+
+def gpu_device_args(chain: str) -> list[str]:
+    """FFmpeg's global options for ``chain``: OpenCL's filters need a device named."""
+    if "tonemap_opencl" not in chain:
+        return []
+    return ["-init_hw_device", "opencl=ocl", "-filter_hw_device", "ocl"]
+
+
+@functools.cache
+def opencl_tone_map_works() -> bool:
+    """Whether this FFmpeg's `tonemap_opencl` gives zscale's picture; asked once a process."""
+    from immich_memories.processing.hdr_utilities import (
+        check_zscale_available,
+        get_hdr_conversion_filter,
+    )
+
+    if not check_zscale_available():
+        return False
+    works = all(
+        _chain_matches(
+            TransferConversion(source, "sdr"),
+            "format=yuv420p10le,setparams=range=tv:colorspace=bt2020nc:color_primaries=bt2020"
+            f":color_trc={transfer}",
+            get_hdr_conversion_filter(source, "sdr").removeprefix(","),
+            opencl_tone_map(TransferConversion(source, "sdr"), "yuv420p"),
+        )
+        for source, transfer in _SOURCE_TRANSFERS.items()
+    )
+    if works:
+        logger.info("Tone mapping runs on the GPU (OpenCL)")
+    return works
 
 
 @functools.cache

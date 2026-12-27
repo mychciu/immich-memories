@@ -16,27 +16,25 @@ RUN mkdir /tmp/ffmpeg \
     && rm -rf /tmp/ffmpeg /tmp/ffmpeg.tar.xz \
     && ffmpeg -hide_banner -encoders | grep -q h264_rkmpp
 
-# The decoder reads the chip's name from /proc/device-tree/compatible, which Docker
-# hides. Point it at a file here, by a path of the same length, instead of asking for
-# `systempaths=unconfined`. This image is for the RK3588 only.
-RUN <<'EOF'
-set -e
-mkdir /etc/rockchip-soc
-printf 'rockchip,rk3588\0' > /etc/rockchip-soc/compatible
-python - <<'PYTHON'
-from pathlib import Path
+# The Mali G610 driver, for OpenCL only. Arm's licence covers it, so do not publish this image.
+ADD --checksum=sha256:1432646b23750cedea0f19a276e6d19d6e620805bf5564b41efa575468cab0c4 \
+    https://github.com/tsukumijima/libmali-rockchip/releases/download/v1.9-1-20260923-ec78b74/libmali-valhall-g610-g24p0-gbm_1.9-1_arm64.deb \
+    /tmp/mali.deb
+RUN dpkg-deb -x /tmp/mali.deb /tmp/mali \
+    && lib=/tmp/mali/usr/lib/aarch64-linux-gnu \
+    && install -m 0644 "$lib/libmali.so.1" "$lib/libmali-hook.so.1" "$lib/mali/libMaliOpenCL.so.1" /usr/local/lib/ \
+    && install -D -m 0644 /tmp/mali/etc/OpenCL/vendors/mali.icd /etc/OpenCL/vendors/mali.icd \
+    && rm -rf /tmp/mali /tmp/mali.deb \
+    && ldconfig \
+    && ! ldd /usr/local/lib/libMaliOpenCL.so.1 | grep 'not found'
 
-hidden = b"/proc/device-tree/compatible\0"
-ours = b"/etc/rockchip-soc/compatible\0"
-assert len(hidden) == len(ours)
-for name in ("ffmpeg", "ffprobe"):
-    program = Path("/usr/local/bin", name)
-    data = program.read_bytes()
-    assert data.count(hidden) == 1, name
-    program.write_bytes(data.replace(hidden, ours))
-PYTHON
-ffmpeg -hide_banner -version > /dev/null
-EOF
+# What the script changes in FFmpeg, and why, is at its top. RK3588 only.
+COPY docker/patch_rkmpp_ffmpeg.py /tmp/patch_rkmpp_ffmpeg.py
+RUN python /tmp/patch_rkmpp_ffmpeg.py /usr/local/bin \
+    && rm /tmp/patch_rkmpp_ffmpeg.py \
+    && mkdir /etc/rockchip-soc \
+    && printf 'rockchip,rk3588\0' > /etc/rockchip-soc/compatible \
+    && ffmpeg -hide_banner -version > /dev/null
 
 COPY src/immich_memories/ /tmp/src/
 
@@ -47,9 +45,11 @@ RUN python -c "from importlib.metadata import version; v = version('immich-memor
          config/models/resources.py \
          processing/clips.py \
          processing/encoding_plan.py \
+         processing/gpu_transfer.py \
          processing/hardware.py \
          processing/hardware_detection.py \
          processing/rate_control.py \
+         processing/streaming_frame_decoder.py \
          web/setting_inputs.py; \
        do install -m 0644 "/tmp/src/$f" "$site/$f" || exit 1; done \
     && rm -rf /tmp/src \
