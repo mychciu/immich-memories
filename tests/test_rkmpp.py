@@ -15,6 +15,7 @@ from immich_memories.processing.hardware import (
     HWAccelBackend,
     HWAccelCapabilities,
     get_ffmpeg_encoder,
+    get_ffmpeg_hwaccel_args,
 )
 from immich_memories.processing.hardware_encode import apply_hardware_encode
 from immich_memories.processing.rate_control import quality_args
@@ -31,8 +32,39 @@ def test_detection_needs_a_frame_encoded(monkeypatch, works):
     )
     monkeypatch.setattr(hardware_detection, "probe_ffmpeg_encode", lambda *_, **__: works)
     monkeypatch.setattr(hardware_detection, "check_ffmpeg_hwaccel", lambda *_: False)
+    monkeypatch.setattr(hardware_detection, "hardware_decode_matches", lambda *_: False)
     caps = hardware_detection._probe_hardware("rkmpp")
     assert caps.backend == (HWAccelBackend.RKMPP if works else HWAccelBackend.NONE)
+
+
+@pytest.mark.parametrize("matching", [set(), {"h264"}, {"h264", "h265"}])
+def test_a_codec_is_decoded_on_the_chip_only_when_its_frames_match(monkeypatch, matching):
+    # WHY: no Rockchip chip on CI; the FFmpeg listing, encode probe and decode check are the boundary.
+    monkeypatch.setattr(hardware_detection.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(hardware_detection, "check_ffmpeg_encoder", lambda _name: True)
+    monkeypatch.setattr(hardware_detection, "probe_ffmpeg_encode", lambda *_, **__: True)
+    monkeypatch.setattr(
+        hardware_detection,
+        "hardware_decode_matches",
+        lambda args, codec, _format: args == ("-hwaccel", "rkmpp") and codec in matching,
+    )
+    caps = hardware_detection._detect_rkmpp()
+    assert caps is not None
+    assert caps.supports_h264_encode
+    assert (caps.supports_h264_decode, caps.supports_h265_decode) == (
+        "h264" in matching,
+        "h265" in matching,
+    )
+
+
+@pytest.mark.parametrize("codec", ["h264", "h265"])
+def test_decoded_frames_come_back_to_system_memory(codec):
+    caps = HWAccelCapabilities(
+        backend=HWAccelBackend.RKMPP, supports_h264_decode=True, supports_h265_decode=True
+    )
+    args = get_ffmpeg_hwaccel_args(caps, "decode", codec, for_software_filters=True)
+    assert args == ["-hwaccel", "rkmpp"]
+    assert get_ffmpeg_hwaccel_args(ROCKCHIP, "decode", codec, for_software_filters=True) == []
 
 
 def test_h264_uses_the_chip_and_h265_stays_in_software():
@@ -40,8 +72,9 @@ def test_h264_uses_the_chip_and_h265_stays_in_software():
     assert get_ffmpeg_encoder(ROCKCHIP, codec="h265")[0] == "libx265"
 
 
-def test_the_quality_dial_reaches_the_encoder():
-    assert quality_args("h264_rkmpp", 24) == ["-rc_mode", "CQP", "-qp_init", "22"]
+@pytest.mark.parametrize(("crf", "qp"), [(18, "19"), (24, "24")])
+def test_the_quality_dial_lands_on_the_measured_qp(crf, qp):
+    assert quality_args("h264_rkmpp", crf) == ["-rc_mode", "CQP", "-qp_init", qp]
 
 
 def test_the_plan_is_sdr_h264_and_needs_no_upload():

@@ -16,6 +16,7 @@ from immich_memories.processing.hardware import (
     check_ffmpeg_hwaccel,
     probe_ffmpeg_encode,
 )
+from immich_memories.processing.hardware_decode_check import hardware_decode_matches
 
 logger = logging.getLogger(__name__)
 
@@ -261,16 +262,20 @@ def _detect_qsv() -> HWAccelCapabilities | None:
 
 
 def _detect_rkmpp() -> HWAccelCapabilities | None:
-    """Detect the Rockchip video encoder (Linux on ARM64, FFmpeg built with rkmpp).
+    """Detect the Rockchip video engine (Linux on ARM64, FFmpeg built with rkmpp).
 
-    Encode only, and H.264 only: the RK3588 encoder is 8-bit, so an H.265 film, which
-    may be 10-bit HDR, stays on libx265.
+    It encodes H.264 only: the RK3588 encoder is 8-bit, so an H.265 film, which may be
+    10-bit HDR, stays on libx265. Decoding needs more of the container than encoding
+    (MPP has to read the chip's name), so each codec counts once it has decoded a clip.
     """
     if platform.system() != "Linux" or not check_ffmpeg_encoder("h264_rkmpp"):
         return None
 
     caps = HWAccelCapabilities(backend=HWAccelBackend.RKMPP, device_name="Rockchip MPP")
     caps.supports_h264_encode = probe_ffmpeg_encode(["-c:v", "h264_rkmpp"])
+    decode = ("-hwaccel", "rkmpp")
+    caps.supports_h264_decode = hardware_decode_matches(decode, "h264", "yuv420p")
+    caps.supports_h265_decode = hardware_decode_matches(decode, "h265", "yuv420p")
     return caps
 
 
