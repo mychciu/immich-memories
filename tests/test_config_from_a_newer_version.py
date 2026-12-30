@@ -55,7 +55,7 @@ def test_a_misspelt_section_is_named_with_the_one_it_looks_like(
     [
         ("defaults", "scale_mode", "faces", "blur"),
         ("title_screens", "fade_color", "blur", "white"),
-        ("hardware", "backend", "rkmpp", "auto"),
+        ("hardware", "backend", "newchip", "auto"),
     ],
 )
 def test_a_choice_from_a_newer_version_falls_back_to_the_default(
