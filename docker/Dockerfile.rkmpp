@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
-# Local ARM64 build for Rockchip boards (RK3588): the released 1.1.2 image, plus an
+# Local ARM64 build for Rockchip boards (RK3588): the released 1.2.0 image, plus an
 # FFmpeg 7.1 (the release line the app is checked on) that has h264_rkmpp, plus this branch's rkmpp backend. Not an upstream image.
-FROM ghcr.io/sam-dumont/immich-memories:1.1.2
+FROM ghcr.io/sam-dumont/immich-memories:1.2.0
 
 USER root
 
@@ -42,7 +42,7 @@ RUN python /tmp/patch_rkmpp_ffmpeg.py /usr/local/bin \
 COPY src/immich_memories/ /tmp/src/
 
 # Only the files this backend touches, and only over the version they were written for.
-RUN python -c "from importlib.metadata import version; v = version('immich-memories'); assert v == '1.1.2', v" \
+RUN python -c "from importlib.metadata import version; v = version('immich-memories'); assert v == '1.2.0', v" \
     && site="$(python -c 'import immich_memories, os; print(os.path.dirname(immich_memories.__file__))')" \
     && for f in \
          analysis/audience/laya_onnx.py \
@@ -56,7 +56,9 @@ RUN python -c "from importlib.metadata import version; v = version('immich-memor
          processing/hardware.py \
          processing/hardware_detection.py \
          processing/rate_control.py \
+         processing/render_hardware.py \
          processing/streaming_frame_decoder.py \
+         survey_setup.py \
          web/setting_inputs.py; \
        do install -m 0644 "/tmp/src/$f" "$site/$f" || exit 1; done \
     && rm -rf /tmp/src \
